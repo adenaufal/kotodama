@@ -24,8 +24,14 @@ jobs:
           node-version: 20
           cache: npm # Speeds up installs by caching ~/.npm between runs.
 
+      - name: Use npm 11.20.0
+        run: npm install --global npm@11.20.0
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
       - name: Type check
         run: npm run type-check

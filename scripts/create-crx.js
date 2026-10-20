@@ -103,16 +103,24 @@ async function runCrx3({ distDir, keyPath, artifactsDir, baseName }) {
   const isWindows = process.platform === 'win32';
   const binaryName = isWindows ? 'crx3.cmd' : 'crx3';
   const crxBinary = join(root, 'node_modules', '.bin', binaryName);
+  const packageRoot = join(root, 'node_modules', 'crx3');
+  const packageJsonPath = join(packageRoot, 'package.json');
+  const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf8'));
+  const cliEntry = typeof packageJson.bin === 'string' ? packageJson.bin : packageJson.bin?.crx3;
+  const cliPath = cliEntry ? resolve(packageRoot, cliEntry) : undefined;
+  const command = isWindows ? process.execPath : crxBinary;
 
-  if (!(await pathExists(crxBinary))) {
-    throw new Error(`CRX3 CLI not found at ${crxBinary}. Run "npm install" before generating artifacts.`);
+  if (isWindows ? !cliPath || !(await pathExists(cliPath)) : !(await pathExists(crxBinary))) {
+    const expectedPath = isWindows ? (cliPath ?? packageJsonPath) : crxBinary;
+    throw new Error(`CRX3 CLI not found at ${expectedPath}. Run "npm install" before generating artifacts.`);
   }
 
   const crxPath = join(artifactsDir, `${baseName}.crx`);
-  const args = ['--crxPath', crxPath, '--keyPath', keyPath, distDir];
+  const cliArgs = ['--crxPath', crxPath, '--keyPath', keyPath, distDir];
+  const args = isWindows ? [cliPath, ...cliArgs] : cliArgs;
 
   await new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn(crxBinary, args, { stdio: 'inherit' });
+    const child = spawn(command, args, { stdio: 'inherit' });
     child.on('error', rejectPromise);
     child.on('exit', (code) => {
       if (code === 0) {
