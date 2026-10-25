@@ -149,6 +149,9 @@ Versioning is automated by `release-please` from Conventional Commit messages â€
 hand. See [docs/project/README_RELEASES.md](docs/project/README_RELEASES.md) and
 [CHANGELOG.md](CHANGELOG.md).
 
+The release automation (release-please, the archive and signed CRX build, and the `npm run verify:release`
+version check) runs as GitHub Actions in `.github/workflows/`. It does not run on GitLab.
+
 ## License
 
 ISC â€” see [LICENSE](LICENSE).
