@@ -1,5 +1,5 @@
 import React from 'react';
-import { Github, Bug } from 'lucide-react';
+import { Gitlab, Bug } from 'lucide-react';
 
 const About: React.FC = () => {
   const manifestVersion = chrome.runtime.getManifest().version;
@@ -24,7 +24,7 @@ const About: React.FC = () => {
           <dt className="text-muted">Author</dt>
           <dd>
             <a
-              href="https://github.com/adenaufal"
+              href="https://gitlab.com/adenaufal"
               target="_blank"
               rel="noreferrer"
               className="text-accent-text underline underline-offset-2"
@@ -37,16 +37,16 @@ const About: React.FC = () => {
 
       <div className="flex flex-wrap gap-2">
         <a
-          href="https://github.com/adenaufal/kotodama"
+          href="https://gitlab.com/adenaufal/kotodama"
           target="_blank"
           rel="noreferrer"
           className="koto-btn koto-btn-secondary h-9 text-xs"
         >
-          <Github size={14} strokeWidth={1.5} />
+          <Gitlab size={14} strokeWidth={1.5} />
           Source
         </a>
         <a
-          href="https://github.com/adenaufal/kotodama/issues"
+          href="https://gitlab.com/adenaufal/kotodama/-/issues"
           target="_blank"
           rel="noreferrer"
           className="koto-btn koto-btn-secondary h-9 text-xs"
