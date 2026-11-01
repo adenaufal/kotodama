@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+.q{width:360px;flex-shrink:0}
+.cv{flex:1}
+.center{display:grid;place-items:center;padding:24px}
+.kbds{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--ink-3)}
+.kbds .kbd+span{margin-right:8px}
+.banners{display:flex;flex-direction:column;gap:8px;flex-shrink:0;padding:14px 0 2px}
+.banners>*{width:832px;margin:0 auto}
+
+/* Reading and problem states switch the highlights off */
+.win[data-state=reading] .mk,.win[data-state=problems] .shot .rp.flag,.win[data-state=reading] .shot .rp.flag{box-shadow:none;background:none;animation:none}
+.win[data-state=idle] .item[aria-current]{background:none}
+.win[data-state=idle] .item[aria-current]::before{display:none}
+.flip .spin{width:12px;height:12px;margin-right:6px;color:var(--sakura)}
+.draft.hint{display:flex;gap:10px;align-items:flex-start;background:none;border:1px dashed var(--rule-2);color:var(--ink-2);font-size:14px;line-height:1.5}
+.draft.hint svg.i{margin-top:2px;color:var(--ink-3)}
+.draft .skl{display:flex;flex-direction:column;gap:10px;padding:4px 0 2px}
+.draft .skl .sk{height:11px}
+
+/* Command palette */
+.palette{width:640px}
+.pal-in{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid var(--rule)}
+.pal-in svg.i{width:18px;height:18px;color:var(--ink-3)}
+.pal-in input{flex:1;height:100%;border:0;outline:0;background:none;font-size:16px}
+.pal-list{max-height:520px;overflow-y:auto;padding:6px}
+.pal-list .mi{min-height:38px}
+.mt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-2)}
+.mt b{margin-right:6px;font-weight:600;color:var(--ink)}
+.pal-f{display:flex;gap:16px;align-items:center;height:42px;padding:0 16px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+.pal-f span{display:inline-flex;align-items:center;gap:5px}
+
+/* Rules popover */
+.rules{width:340px;padding:0}
+.pop-h{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 8px 0 16px;border-bottom:1px solid var(--rule)}
+.pop-h b{font-size:14px;font-weight:700}
+.pop-b{padding:14px 16px 16px}
+.pop-b .check{font-size:13px}
+.pop-b .check+.check{margin-top:9px}
+.pop-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--rule);font-size:12px}
+
+/* Insert into X: X's own reply box, framed */
+.xsheet{width:660px}
+.xsheet .dlg-h .muted{font-size:13px}
+.xwrap{padding:18px 20px 20px;background:var(--wash)}
+.xnote{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--ink-3)}
+.xframe{overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--rule-2);font-family:var(--font);color:#0F1419}
+.xframe-h{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px}
+.xframe-h .xd{font-size:14px;font-weight:700;color:#1D9BF0}
+.xc{padding:0 16px 14px}
+.xc-row{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px}
+.xc-row .g{display:flex;flex-direction:column;align-items:center}
+.xc-row .g .ln{margin:4px 0 -4px;background:#CFD9DE}
+.xc-row .xh{font-size:15px;line-height:20px}
+.xc-row .xh b{font-weight:700}
+.xc-row .xh span{color:#536471}
+.xc-row .xt{margin-top:2px;padding-bottom:14px;font-size:15px;line-height:20px;color:#0F1419}
+.xc-to{padding:2px 0 12px;font-size:15px;color:#536471}
+.xc-text{font-size:19px;line-height:1.4;color:#0F1419;padding-top:6px}
+.xc-tools{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid #EFF3F4;color:#1D9BF0}
+.xc-tools svg.i{width:19px;height:19px}
+.xc-tools .grow{flex:1}
+.xring{width:24px;height:24px}
+.xpost{height:36px;padding:0 18px;border-radius:9999px;background:#0F1419;color:#fff;font-size:15px;font-weight:700}
+.xsheet .dlg-f .left{display:flex;align-items:center;gap:8px}
+.xsheet .dlg-f .left svg.i{width:14px;height:14px}
+
+/* Account popover */
+.acct{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.acct b{display:block;font-size:14px;font-weight:700}
+.acct div>span{display:block;font-size:13px;color:var(--ink-3)}
+</style>
+</head>
+<body data-states="default:Default|reading:Reading|drafting:Drafting|idle:Nothing open|empty:Caught up|problems:Problems" data-overlays="palette:Command palette|rules:Queue rules|insert:Insert into X|account:Account|toasts:Toasts">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <button type="button" class="find" data-open="palette"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></button>
+    <div class="tbr">
+      <span class="sess" data-unless="problems"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <button type="button" class="sess warn" data-when="problems"><i aria-hidden="true"></i>x.com session ended</button>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <a class="rb" href="desk.html" aria-current="page" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></a>
+      <a class="rb" href="deck.html" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></a>
+      <a class="rb" href="voices.html" aria-label="Voices"><svg class="i"><use href="#i-mic"/></svg></a>
+      <a class="rb" href="sent.html" aria-label="Sent"><svg class="i"><use href="#i-hist"/></svg></a>
+      <span class="sp"></span>
+      <a class="rb" href="settings.html" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+      <button type="button" class="me" data-open="account" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <!-- Queue -->
+    <section class="sheet q" aria-label="Worth a reply">
+      <header class="sh">
+        <h2>Worth a reply</h2><span class="ct" data-unless="empty">7</span><span class="ct" data-when="empty">0</span><span class="grow"></span>
+        <button type="button" class="ib" data-open="rules" aria-label="What counts as worth a reply"><svg class="i"><use href="#i-filter"/></svg></button>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Sources">
+        <button type="button" class="tab" role="tab" aria-selected="true">Picks<em data-unless="empty">7</em></button>
+        <button type="button" class="tab" role="tab" aria-selected="false">For You</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Mentions<em data-unless="empty">2</em></button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Lists</button>
+      </div>
+      <p class="status" role="status" data-unless="empty problems"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Reading 6 new posts from For You…</p>
+      <p class="status" data-when="problems"><svg class="i" aria-hidden="true" style="color:var(--amber)"><use href="#i-alert"/></svg>Paused until you sign in to X again</p>
+      <div class="list" data-unless="empty">
+        <button type="button" class="item" aria-current="true">
+          <span class="av c1" aria-hidden="true">R</span>
+          <span><span class="nm"><b>Rara Prameswari</b><time>12m</time></span><span class="ex">AI reply tools keep failing for one boring reason: they read the post, not the conversation.</span><span class="rs">Your topic, and still early</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c5" aria-hidden="true">L</span>
+          <span><span class="nm"><b>Lukman Hakim</b><time>8m</time></span><span class="ex" lang="id">Bisa baca thread yang campur Indo-Inggris nggak? Timeline gue setengah-setengah.</span><span class="rs">Asked you directly</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c2" aria-hidden="true">D</span>
+          <span><span class="nm"><b>Dimas Arya</b><time>25m</time></span><span class="ex" lang="id">Lagi bandingin Electron vs Tauri buat app internal. Di Windows RAM-nya ternyata beda tipis.</span><span class="rs">You just made this call</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c3" aria-hidden="true">N</span>
+          <span><span class="nm"><b>Nadia Putri</b><time>1h</time></span><span class="ex">Reply guys aren't the problem. Low-effort replies are. Say one specific thing, or keep scrolling.</span><span class="rs">Big thread, room for a specific take</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c4" aria-hidden="true">F</span>
+          <span><span class="nm"><b>Fajar Nugraha</b><time>2h</time></span><span class="ex" lang="id">1/ Kenapa produk lokal susah dapet 100 user pertama? Thread pendek, dari tiga kali gagal launch.</span><span class="rs">Few good replies so far</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c7" aria-hidden="true">S</span>
+          <span><span class="nm"><b>Sekar Ayu</b><time>2h</time></span><span class="ex">Anyone drafting with a local model? Latency still kills it for me past 8B.</span><span class="rs">A question in your area</span></span>
+        </button>
+      </div>
+      <div class="body center" data-when="empty">
+        <div class="empty">
+          <span class="glyph"><svg class="i"><use href="#i-check"/></svg></span>
+          <h3>You're caught up</h3>
+          <p>Last read 2 minutes ago, from For You and Mentions.</p>
+        </div>
+      </div>
+      <footer class="qf"><span><span class="kbd">J</span><span class="kbd">K</span>Move</span><span><span class="kbd">R</span>Reply</span><span><span class="kbd">E</span>Skip</span></footer>
+    </section>
+
+    <!-- Conversation -->
+    <section class="sheet cv" aria-label="Conversation">
+      <header class="sh">
+        <h2>Conversation</h2><span class="src" data-unless="idle empty">from For You</span><span class="grow"></span>
+        <button type="button" class="btn btn-g" data-unless="idle empty">Skip<span class="kbd">E</span></button>
+        <button type="button" class="btn btn-s" data-unless="idle empty"><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg>Open on X</button>
+      </header>
+
+      <div class="banners" data-when="problems">
+        <div class="banner warn" role="alert"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Your x.com session ended.</b> Kotodama can't read new posts until you sign in again.</span><button type="button" class="btn btn-s btn-sm">Sign in to X</button></div>
+        <div class="banner err" role="alert"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg><span><b>Claude didn't accept your API key.</b> Drafting is paused. Your drafts so far are safe.</span><a class="btn btn-s btn-sm" href="settings.html#section=ai">Open AI settings</a></div>
+      </div>
+
+      <div class="scroll" data-unless="idle empty">
+        <div class="read">
+          <div class="thread">
+            <div class="post earlier">
+              <div class="gut"><span class="face" aria-hidden="true"><span class="av s c1">R</span><span class="av s c6">B</span></span><span class="ln"></span></div>
+              <button type="button">2 earlier posts in this thread</button>
+            </div>
+
+            <article class="post">
+              <div class="gut"><span class="av l c1" aria-hidden="true">R</span><span class="ln dash to-next"></span></div>
+              <div>
+                <p class="p-h"><b>Rara Prameswari</b><span>@rarabuilds</span><time>12m</time></p>
+                <p class="p-t">AI reply tools keep failing for one boring reason: <span class="mk" data-anchor="claim" style="--d:80ms">they read the post, not the conversation</span>. Here's what that looks like in the wild.</p>
+                <div class="shot" role="img" aria-label="Screenshot: a detailed seven-post thread, answered with a generic 'Great point, totally agree' reply four seconds later">
+                  <div class="r"><span class="sa"></span><div><span class="bar"></span><p>We cut onboarding from 9 steps to 3. Every step we killed, and why it was safe to kill it. (1/7)</p></div></div>
+                  <div class="r rp flag" data-anchor="joke"><span class="sa bot"></span><div><span class="bar" style="width:22%"></span><p>Great point!! Totally agree, this is so insightful.</p><span class="meta">Replied 4 seconds after the post went up</span></div></div>
+                </div>
+                <p class="stats" data-anchor="room">
+                  <span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="mk" style="--d:240ms"><b>18</b> replies</span></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><b>42</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b>310</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg><b>12K</b></span>
+                </p>
+              </div>
+            </article>
+
+            <article class="post mine" aria-label="Your reply, not posted">
+              <div class="gut"><span class="av l me" aria-hidden="true">A</span></div>
+              <div>
+                <p class="p-h"><b>You</b><span>@adenaufal</span>
+                  <span class="flip" data-when="default problems"><button type="button" class="ib" aria-label="Previous draft"><svg class="i"><use href="#i-left"/></svg></button>Draft 1 of 3<button type="button" class="ib" aria-label="Next draft"><svg class="i"><use href="#i-right"/></svg></button></span>
+                  <span class="flip" data-when="drafting"><span class="spin" aria-hidden="true"></span>Writing 3 drafts…</span>
+                  <span class="flip" data-when="reading">Not drafted yet</span>
+                </p>
+                <div class="draft" data-anchor="draft" data-when="default problems">
+                  <p>Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</p>
+                  <div class="dact">
+                    <button type="button" class="btn btn-p" data-open="insert"><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Insert into X</button>
+                    <button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-retry"/></svg>Rewrite</button>
+                    <button type="button" class="btn btn-g"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+                    <span class="n" data-count></span>
+                  </div>
+                </div>
+                <div class="draft" data-when="drafting" aria-busy="true">
+                  <div class="skl"><span class="sk" style="width:100%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:58%"></span></div>
+                  <div class="dact">
+                    <button type="button" class="btn btn-p" disabled><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Insert into X</button>
+                    <button type="button" class="btn btn-g">Stop</button>
+                  </div>
+                </div>
+                <div class="draft hint" data-when="reading"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg><span>Say what you want in the box below, then press Draft replies. Kotodama is still reading the thread, so the drafts will wait for it.</span></div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="notes" aria-label="Kotodama's reading">
+            <p class="nh"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Kotodama's reading</p>
+            <div class="note flow" data-when="reading" style="margin-top:62px"><b>Reading the thread and 1 image…</b><span class="sk" style="width:100%;margin-top:12px"></span><span class="sk" style="width:86%;margin-top:9px"></span><span class="sk" style="width:64%;margin-top:9px"></span></div>
+            <p class="note" data-for="claim" data-unless="reading"><b>Her point</b>Tools answer the last post and miss the thread around it.</p>
+            <p class="note" data-for="joke" data-unless="reading problems"><b>The screenshot</b>A "great point!!" reply four seconds after a seven-post thread. That's the joke.</p>
+            <p class="note" data-for="joke" data-when="problems"><b>Couldn't read the image</b>Drafts use the post text only. <button type="button" class="link">Try again</button></p>
+            <p class="note" data-for="room" data-unless="reading"><b>Timing</b>18 replies in 12 minutes. Early enough to be read.</p>
+            <p class="note" data-for="draft" data-when="default problems"><b>Your draft</b>No product pitch, as you asked. Keeps her dry tone.</p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="body center" data-when="idle">
+        <div class="empty">
+          <span class="glyph"><svg class="i"><use href="#i-desk"/></svg></span>
+          <h3>Pick a post to read it here</h3>
+          <p>You'll see the whole conversation, Kotodama's reading in the margin, and room for your reply.</p>
+          <p class="kbds"><span class="kbd">J</span><span class="kbd">K</span><span>Move</span><span class="kbd">R</span><span>Reply</span></p>
+        </div>
+      </div>
+      <div class="body center" data-when="empty">
+        <div class="empty">
+          <span class="glyph"><svg class="i"><use href="#i-check"/></svg></span>
+          <h3>Nothing waiting for a reply</h3>
+          <p>New picks show up as X loads posts in your columns. Kotodama doesn't go looking on its own.</p>
+          <div class="acts"><a class="btn btn-s" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-cols"/></svg>Open Deck</a></div>
+        </div>
+      </div>
+
+      <div class="ask" data-unless="idle empty">
+        <div class="ask-row">
+          <div class="field">
+            <label for="intent">What do you want to say?</label>
+            <textarea id="intent" rows="2" lang="id" data-unless="reading">setuju. ceritain pengalaman: baca thread + gambar dulu baru nulis. santai, jangan jualan</textarea>
+            <textarea rows="2" lang="id" data-when="reading" aria-label="What do you want to say?" placeholder="e.g. setuju, ceritain pengalaman kita. santai, jangan jualan"></textarea>
+          </div>
+          <button type="button" class="btn btn-p btn-tall" data-unless="drafting problems"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft replies<span class="kbd">Ctrl ↵</span></button>
+          <button type="button" class="btn btn-p btn-tall" data-when="drafting" aria-busy="true" disabled><span class="spin" aria-hidden="true"></span>Drafting…</button>
+          <button type="button" class="btn btn-p btn-tall" data-when="problems" disabled title="Paused until your AI key works"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft replies</button>
+        </div>
+        <div class="ctrl">
+          <div class="seg" role="group" aria-label="Tone"><button type="button" aria-pressed="false">Formal</button><button type="button" aria-pressed="true">Casual</button><button type="button" aria-pressed="false">Humor</button><button type="button" aria-pressed="false">Pro</button></div>
+          <div class="seg" role="group" aria-label="Length"><button type="button" aria-pressed="false">Short</button><button type="button" aria-pressed="true">Medium</button><button type="button" aria-pressed="false">Long</button></div>
+          <button type="button" class="voice" aria-label="Brand voice: Builder voice"><svg class="i"><use href="#i-mic"/></svg>Builder voice<svg class="i"><use href="#i-down"/></svg></button>
+        </div>
+        <p class="law"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Kotodama never posts. Insert opens X's reply box with this text, and you press Post.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay: command palette -->
+  <div class="overlay top" data-overlay="palette" hidden>
+    <div class="dialog palette" role="dialog" aria-label="Command palette">
+      <div class="pal-in"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input value="reply" aria-label="Search X, jump to a post, or run a command" autofocus><span class="kbd">Esc</span></div>
+      <div class="pal-list" role="listbox">
+        <p class="mh">In your queue</p>
+        <button type="button" class="mi" role="option" aria-selected="true"><span class="av s c1" aria-hidden="true">R</span><span class="mt"><b>Rara Prameswari</b>AI reply tools keep failing for one boring reason…</span><span class="meta">12m</span></button>
+        <button type="button" class="mi" role="option"><span class="av s c3" aria-hidden="true">N</span><span class="mt"><b>Nadia Putri</b>Reply guys aren't the problem. Low-effort replies are.</span><span class="meta">1h</span></button>
+        <p class="mh">Commands</p>
+        <button type="button" class="mi" role="option"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft replies<span class="kbd">Ctrl ↵</span></button>
+        <button type="button" class="mi" role="option"><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Insert draft into X<span class="kbd">Ctrl Shift I</span></button>
+        <button type="button" class="mi" role="option"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Switch voice to Kantor formal</button>
+        <p class="mh">Search X</p>
+        <button type="button" class="mi" role="option"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X for "reply"<span class="meta">Opens a Search column in Deck</span></button>
+        <p class="mh">Go to</p>
+        <a class="mi" role="option" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-cols"/></svg>Deck<span class="kbd">Ctrl 2</span></a>
+        <a class="mi" role="option" href="voices.html"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Voices<span class="kbd">Ctrl 3</span></a>
+      </div>
+      <div class="pal-f"><span><span class="kbd">↑</span><span class="kbd">↓</span>Move</span><span><span class="kbd">↵</span>Open</span><span><span class="kbd">Esc</span>Close</span></div>
+    </div>
+  </div>
+
+  <!-- Overlay: queue rules -->
+  <div class="overlay clear" data-overlay="rules" hidden>
+    <div class="pop rules" role="dialog" aria-label="What counts as worth a reply" style="left:73px;top:86px">
+      <div class="pop-h"><b>What counts as worth a reply</b><button type="button" class="ib ib-sm" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="pop-b">
+        <p class="lbl">Topics</p>
+        <div class="chips">
+          <span class="chip">AI tools<button type="button" class="x" aria-label="Remove AI tools"><svg class="i"><use href="#i-x"/></svg></button></span>
+          <span class="chip">Design systems<button type="button" class="x" aria-label="Remove Design systems"><svg class="i"><use href="#i-x"/></svg></button></span>
+          <span class="chip">Indonesian startups<button type="button" class="x" aria-label="Remove Indonesian startups"><svg class="i"><use href="#i-x"/></svg></button></span>
+          <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add topic</button>
+        </div>
+        <p class="lbl mt-16">Put first</p>
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Questions asked to you</span></label>
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Mentions and replies to you</span></label>
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>People you follow back</span></label>
+        <label class="check"><input type="checkbox"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Posts under 2 hours old</span></label>
+        <p class="lbl mt-16">Leave out</p>
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Giveaways and promos</span></label>
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Threads with 300+ replies</span></label>
+        <label class="check"><input type="checkbox" checked disabled><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Accounts you muted on X<small>Managed on X</small></span></label>
+        <p class="lbl mt-16">Languages</p>
+        <div class="seg" role="group" aria-label="Languages"><button type="button" aria-pressed="true">Both</button><button type="button" aria-pressed="false">English</button><button type="button" aria-pressed="false">Indonesian</button></div>
+      </div>
+      <div class="pop-f"><span class="muted">Changes re-rank the queue right away.</span><a class="link" href="settings.html#section=queue">All queue settings</a></div>
+    </div>
+  </div>
+
+  <!-- Overlay: insert into X -->
+  <div class="overlay" data-overlay="insert" hidden>
+    <div class="dialog xsheet" role="dialog" aria-label="Insert into X">
+      <div class="dlg-h"><h2>Insert into X</h2><span class="muted">Check it, then press Reply in X.</span><button type="button" class="ib" data-close aria-label="Back to drafts"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="xwrap">
+        <p class="xnote"><span class="tag-x">x.com</span>This is X's own reply box, open inside Kotodama.</p>
+        <div class="xframe">
+          <div class="xframe-h"><svg class="i" aria-hidden="true" style="width:20px;height:20px"><use href="#i-x"/></svg><span class="xd">Drafts</span></div>
+          <div class="xc">
+            <div class="xc-row">
+              <div class="g"><span class="av m c1" aria-hidden="true">R</span><span class="ln"></span></div>
+              <div><p class="xh"><b>Rara Prameswari</b> <span>@rarabuilds · 12m</span></p><p class="xt">AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p></div>
+            </div>
+            <div class="xc-row">
+              <div class="g"></div>
+              <p class="xc-to">Replying to <span class="xblue">@rarabuilds</span></p>
+            </div>
+            <div class="xc-row">
+              <div class="g"><span class="av m me" aria-hidden="true">A</span></div>
+              <p class="xc-text">Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</p>
+            </div>
+            <div class="xc-tools">
+              <svg class="i" aria-hidden="true"><use href="#i-image"/></svg><svg class="i" aria-hidden="true"><use href="#i-gif"/></svg><svg class="i" aria-hidden="true"><use href="#i-poll"/></svg><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><svg class="i" aria-hidden="true"><use href="#i-mappin"/></svg>
+              <span class="grow"></span>
+              <svg class="xring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#EFF3F4" stroke-width="2.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="#1D9BF0" stroke-width="2.5" stroke-dasharray="41.4 56.5" transform="rotate(-90 12 12)"/></svg>
+              <button type="button" class="xpost">Reply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f"><span class="left"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Kotodama pasted your draft. It won't press Reply for you.</span><button type="button" class="btn btn-s" data-close>Back to drafts</button></div>
+    </div>
+  </div>
+
+  <!-- Overlay: account menu -->
+  <div class="overlay clear" data-overlay="account" hidden>
+    <div class="pop" role="menu" aria-label="Account" style="left:64px;bottom:12px;width:264px">
+      <div class="acct"><span class="av me" aria-hidden="true">A</span><div><b>Ade</b><span>@adenaufal</span></div></div>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Open my profile in Deck</a>
+      <button type="button" class="mi" role="menuitem" disabled><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Add another X account<span class="meta">Later</span></button>
+      <button type="button" class="mi" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out of X</button>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Settings<span class="kbd">Ctrl ,</span></a>
+      <a class="mi" role="menuitem" href="settings.html#section=shortcuts"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts</a>
+    </div>
+  </div>
+
+  <!-- Overlay: toasts -->
+  <div class="toasts" data-overlay="toasts" hidden>
+    <div class="toast" role="status"><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Your draft is in X's reply box. Press Reply there when it looks right.</div>
+    <div class="toast" role="status"><svg class="i ok" aria-hidden="true"><use href="#i-checkc"/></svg>Posted on X. Moved to Sent.<a class="act" href="sent.html">View</a></div>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

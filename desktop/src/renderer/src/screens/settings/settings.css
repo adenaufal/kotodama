@@ -1,0 +1,101 @@
+/* Settings (SCREENS.md §5.6). The page CSS from design/prototype/settings.html,
+   scoped to this screen so its class names can't reach other screens. The root
+   is display:contents, so the sheet still sits in .main's row. */
+
+[data-screen=settings]{
+  display:contents;
+
+  /* One sheet: section nav (232px) on the left, a 640px column in a scrolling pane on the right */
+  .set{flex:1}
+  .set .sh{padding-right:18px}
+  .split{grid-template-rows:minmax(0,1fr)}
+  .snav [aria-current] svg.i{color:var(--ink)}
+  .pane{position:relative;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;scrollbar-gutter:stable}
+
+  /* Rows */
+  .rows{margin-top:20px;border-top:1px solid var(--rule)}
+  .rt>label{display:block;font-size:14px;font-weight:600}
+  .row .rc .input{width:240px}
+  .row.stack{flex-direction:column;align-items:stretch;gap:12px}
+  .row.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+  .gt{font-size:14px;font-weight:600}
+  .gd{margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+  .checks{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .okh{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--leaf)}
+  .okh svg.i{width:15px;height:15px}
+  .fine{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .fine svg.i{width:15px;height:15px;margin-top:2px;color:var(--ink-3)}
+
+  /* Segmented options that aren't available yet */
+  .seg button{display:inline-flex;align-items:center;gap:6px}
+  .seg button:disabled,.seg button:disabled:hover{color:var(--ink-3)}
+  .seg button:disabled:active{transform:none}
+  .seg button:disabled *{pointer-events:none}
+  .seg .dim{opacity:.6}
+  .soon{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--rule-2);font-size:12px;font-weight:600;color:var(--ink-3)}
+
+  /* AI */
+  .prov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .pi{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+  .pi svg.i{width:18px;height:18px}
+  .choice b{display:block;margin-top:12px;font-size:14px;font-weight:600}
+  .choice small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-3)}
+  .keyline{display:flex;align-items:center;gap:8px}
+  .keyline .input{width:236px;flex:none}
+  .keyline .btn{height:38px}
+  .keyline .okh{margin-left:6px}
+  .keyerr{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--danger)}
+  .keyerr svg.i{width:15px;height:15px;margin-top:2px}
+  .stat{font-size:13px;color:var(--ink-2);white-space:nowrap}
+  .stat b{font-size:14px;font-weight:700;color:var(--ink)}
+
+  /* X account */
+  .acct-card{display:flex;align-items:center;gap:14px;margin-top:24px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+  .acct-card .av{margin:0}
+  .av.none{background:var(--wash);color:var(--ink-3)}
+  .av.none svg.i{width:20px;height:20px}
+  .who{flex:1;min-width:0}
+  .who-n{display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px}
+  .who-n b{font-weight:700}
+  .who-n .h{font-size:14px;color:var(--ink-3)}
+  .who-s{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13px;color:var(--ink-2)}
+  .who-s .spin{width:12px;height:12px;color:var(--ink-3)}
+  .does{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .does li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:20px;color:var(--ink-2)}
+  .does li svg.i{margin-top:2px}
+  .does b{font-weight:600;color:var(--ink)}
+  .does .yes{color:var(--leaf)}
+  .does .no{color:var(--ink-3)}
+  .banner.multi{align-items:flex-start;padding:12px 14px}
+  .banner.multi>svg.i{margin-top:2px}
+
+  /* Shortcuts */
+  .keys{width:100%;margin-top:20px;border-collapse:collapse}
+  .keys th,.keys td{padding:9px 0;font-size:14px;font-weight:400;line-height:20px;text-align:left}
+  .keys td{padding-left:16px;text-align:right;white-space:nowrap}
+  .keys tr+tr>*{border-top:1px solid var(--rule)}
+  .keys th[scope=rowgroup]{padding:24px 0 8px;font-size:13px;font-weight:600;color:var(--ink-3)}
+  .keys tbody:first-child th[scope=rowgroup]{padding-top:4px}
+  .keys .kbd{vertical-align:middle;font-family:var(--font)}
+  .keys .kbd+.kbd{margin-left:4px}
+  .ks{margin:0 6px;font-size:12px;color:var(--ink-3);vertical-align:middle}
+
+  /* Privacy */
+  .leaves{margin-top:24px;padding:16px 18px 18px;border-radius:12px;background:var(--wash)}
+  .leaves h4{font-size:14px;font-weight:700}
+  .leaves p{margin-top:6px;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+
+  /* About */
+  .about{display:flex;align-items:center;gap:16px}
+  .about .logo{width:48px;height:48px;flex-shrink:0;color:var(--sakura)}
+  .about .lede{margin-top:4px}
+  .links{display:flex;gap:24px;font-size:14px}
+  .links a{display:inline-flex;align-items:center;gap:6px}
+  .links svg.i{width:14px;height:14px;color:var(--ink-3)}
+  .made{margin-top:24px;font-size:13px;color:var(--ink-3)}
+
+  @media (hover:hover){
+    .chip .x:hover{background:var(--wash-2);color:var(--ink)}
+    .links a:hover svg.i{color:var(--ink)}
+  }
+}

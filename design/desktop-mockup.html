@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotodama Desktop — mockup v0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from src/styles/design-system.css — one light-dark() pair each. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+p,h1,h2{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+.k{
+  --canvas:light-dark(#FCFBFC,#0B0A0C);
+  --surface:light-dark(#FFFFFF,#151317);
+  --raise:light-dark(#F4F2F5,#1E1B21);
+  --line:light-dark(#E7E4E9,#262229);
+  --line-strong:light-dark(#D3CED7,#37323C);
+  --ink:light-dark(#17151A,#F5F3F6);
+  --muted:light-dark(#5D5764,#A29CA8);
+  --faint:light-dark(#918A98,#6E6875);
+  --accent:light-dark(#E23C8E,#F45DA4);
+  --accent-text:light-dark(#A81F63,#F792C0);
+  --ok:light-dark(#0F7A52,#4ADE9B);
+  --r:10px;
+  --t:150ms cubic-bezier(0.2,0,0,1);
+  color-scheme:light dark;
+  font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font-size:14px;line-height:1.45;color:var(--ink);background:var(--canvas);
+  -webkit-font-smoothing:antialiased;
+}
+.k[data-theme=light]{color-scheme:light}
+.k[data-theme=dark]{color-scheme:dark}
+.k :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Window: 1536x864 = 1920x1080 at 125% scaling, the most common Windows setup. */
+.win{width:1536px;height:864px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-strong);border-radius:8px;transform-origin:0 0}
+
+/* Title bar (frameless Electron window) */
+.tb{height:36px;flex-shrink:0;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.brand{width:300px;display:flex;align-items:center;gap:8px;padding-left:14px}
+.brand .logo{width:18px;height:18px;color:var(--accent)}
+.brand b{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--faint)}
+.cmd{flex:0 0 440px;margin:0 auto;height:26px;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--faint);font-size:12px;transition:border-color var(--t)}
+.cmd svg.i{width:14px;height:14px}
+.cmd kbd{margin-left:auto;font:500 12px/18px ui-monospace,Consolas,monospace;padding:0 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.tbr{width:300px;display:flex;justify-content:flex-end;align-items:center}
+.wsep{width:1px;height:16px;background:var(--line);margin:0 6px 0 8px}
+.ib{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--faint);transition:background-color var(--t),color var(--t)}
+.wc{width:46px;height:36px;display:grid;place-items:center;color:var(--muted);transition:background-color var(--t),color var(--t)}
+.wc svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+
+.main{flex:1;display:flex;min-height:0}
+
+/* Rail — TweetDeck's column nav, X's icon set */
+.rail{width:64px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 12px;border-right:1px solid var(--line)}
+.rb{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r);color:var(--muted);transition:background-color var(--t),color var(--t)}
+.rb svg.i{width:20px;height:20px}
+.rb[aria-current]{color:var(--ink);background:var(--raise)}
+.rb[aria-current]::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:2px;border-radius:0 2px 2px 0;background:var(--accent)}
+.badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--canvas);font-size:12px;font-weight:600;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+.rail .sp{flex:1}
+.me{width:32px;height:32px;margin-top:6px;border-radius:50%;display:grid;place-items:center;background:var(--raise);border:1px solid var(--line-strong);font-size:13px;font-weight:600}
+
+/* Columns */
+.col{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+.c-fy{width:368px;flex-shrink:0}
+.c-mn{width:316px;flex-shrink:0}
+.c-wr{flex:1}
+.ch{height:52px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-bottom:1px solid var(--line)}
+.ch>svg.i{width:18px;height:18px;color:var(--muted)}
+.ch>svg.acc{color:var(--accent)}
+.tt{min-width:0;flex:1}
+.ch h2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:20px}
+.ch .tt p{font-size:12px;line-height:16px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.chip.kd{color:var(--accent-text);border-color:color-mix(in oklab,var(--accent) 40%,var(--line))}
+.cb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+
+/* X posts (the x.com view, themed with Kotodama tokens) */
+.more{display:block;width:100%;height:40px;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted);text-align:center;transition:background-color var(--t),color var(--t)}
+.tw{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line);transition:background-color var(--t)}
+.tw.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.tw.hov{background:color-mix(in oklab,var(--raise) 55%,transparent)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#fff;font-size:15px;font-weight:600;line-height:1}
+.av.s32{width:32px;height:32px;font-size:13px}
+.av.s24{width:24px;height:24px;font-size:11px}
+.av.s20{width:20px;height:20px;font-size:10px}
+.c1{background:#2F7D78}.c2{background:#A0652A}.c3{background:#7A3E6B}.c4{background:#5F7A3A}.c5{background:#A4513A}.c6{background:#4A5A6A}
+.hd{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:14px;line-height:20px}
+.hd b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd span{color:var(--faint);font-size:13px;white-space:nowrap}
+.tx{margin-top:1px;font-size:14px;line-height:1.5;text-wrap:pretty}
+.at{color:var(--accent-text)}
+.rto{font-size:13px;line-height:18px;color:var(--faint)}
+.acts{display:flex;align-items:center;margin-top:8px;color:var(--faint);font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+.acts>span{display:inline-flex;align-items:center;gap:5px;width:62px}
+.acts .end{margin-left:auto;width:auto}
+.tag{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--accent-text)}
+.tag svg.i{width:14px;height:14px}
+.draft-btn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:500;opacity:0;transition:opacity var(--t),background-color var(--t)}
+.draft-btn svg.i{width:14px;height:14px;color:var(--accent)}
+.tw:focus-within .draft-btn,.tw.hov .draft-btn{opacity:1}
+.th{grid-template-rows:auto auto}
+.avc{display:flex;flex-direction:column;align-items:center}
+.ln{flex:1;width:2px;margin:4px 0 -8px;border-radius:2px;background:var(--line-strong)}
+.mini{justify-self:center;margin-top:8px}
+.showth{align-self:center;margin-top:8px;font-size:13px;font-weight:500;color:var(--muted)}
+.shot{margin-top:10px;padding:12px 12px 10px;border-radius:var(--r);outline:1px solid var(--line-strong);outline-offset:-1px;background:#F6F5F7;color:#1A181D;font-size:12px;line-height:1.4}
+.shot .row{display:flex;gap:8px}
+.shot .sav{width:22px;height:22px;border-radius:50%;background:#C9C3CF;flex-shrink:0}
+.shot .sav.bot{background:#9AA3AE}
+.shot .bar{display:block;height:7px;margin:3px 0 6px;border-radius:4px;background:#D9D4DE}
+.shot .rp{margin-top:10px;padding-top:10px;border-top:1px solid #E4E0E8}
+.shot .meta{display:block;margin-top:2px;color:#6F6975;font-size:11px}
+.nt{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ico{display:flex;justify-content:flex-end;padding-top:2px;color:var(--muted)}
+.ico svg.i{width:20px;height:20px}
+.ico.like{color:var(--accent)}
+.ico.like svg.i{fill:currentColor}
+.face{display:flex}
+.face .av{box-shadow:0 0 0 2px var(--canvas)}
+.face .av+.av{margin-left:-6px}
+.ntx{margin-top:6px;font-size:14px;line-height:20px}
+.ntx b{font-weight:600}
+.nt .q{margin-top:2px;font-size:13px;line-height:1.45;color:var(--faint);text-wrap:pretty}
+.caught{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0;font-size:12px;color:var(--faint)}
+.caught svg.i{width:18px;height:18px}
+
+/* Kotodama: Worth replying (Threads-style cards) */
+.filters{display:flex;align-items:center;padding:10px 12px 0}
+.seg{display:inline-flex;height:28px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.seg button{padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--faint);transition:color var(--t),background-color var(--t)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink)}
+.seg em{margin-left:5px;font-style:normal;color:var(--faint);font-variant-numeric:tabular-nums}
+.reading{display:flex;align-items:center;gap:6px;padding:10px 14px 0;font-size:12px;line-height:16px;color:var(--faint)}
+.reading svg.i,.lbl svg.i{width:12px;height:12px;color:var(--accent)}
+.pick{position:relative;overflow:hidden;margin:10px 12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color var(--t)}
+.pick.sel,.draft.sel{border-color:var(--line-strong)}
+.pick.sel::before,.draft.sel::before,.ctx::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.who{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:18px}
+.who b{font-weight:600;white-space:nowrap}
+.who span:not(.av){color:var(--faint);font-size:12px;white-space:nowrap}
+.ex{margin-top:6px;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.why,.sum{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--faint)}
+.why .t,.sum .t{margin-top:3px;font-size:13px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips .chip{height:22px;font-weight:400;background:var(--raise);border-color:transparent}
+.pa{display:flex;align-items:center;gap:4px;margin-top:12px}
+.state{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;font-weight:500;color:var(--accent-text)}
+.state i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* Buttons (.koto-btn) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--r);font-size:12px;font-weight:500;white-space:nowrap;transition:background-color var(--t),border-color var(--t),color var(--t),transform var(--t)}
+.btn svg.i{width:14px;height:14px}
+.btn-p{background:var(--ink);color:var(--canvas)}
+.btn-g{color:var(--muted)}
+.btn-go{height:36px;padding:0 14px;font-size:13px}
+.btn:active,.pill:active,.rb:active,.ib:active{transform:scale(.97)}
+
+/* Composer drawer — the existing Panel, docked */
+.cmp{width:440px;flex-shrink:0;display:flex;flex-direction:column;min-height:0}
+.cmp-h{height:44px;flex-shrink:0;display:flex;align-items:center;gap:4px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.cmp-h h1{flex:1;min-width:0;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-h h1 span{color:var(--muted);font-weight:400}
+.cmp-m{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.ctx{position:relative;overflow:hidden;flex-shrink:0;padding:14px 14px 12px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.ctx .who b{font-weight:500}
+.ctx-b{display:flex;gap:12px;margin-top:8px;padding-left:40px}
+.ctx-b p{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.thumb{width:56px;height:56px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:8px 7px;border-radius:6px;outline:1px solid var(--line-strong);outline-offset:-1px;background:#F6F5F7}
+.thumb i{display:block;height:4px;border-radius:2px;background:#D3CDD9}
+.thumb i.gap{margin-top:4px;background:#B9C0C8}
+.thread{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:10px -8px 0;padding:6px 8px;border-radius:8px;font-size:12px;color:var(--muted);transition:background-color var(--t)}
+.thread svg.i{width:14px;height:14px;color:var(--faint)}
+.thread .face .av{box-shadow:0 0 0 2px var(--surface)}
+.dh{display:flex;justify-content:space-between;padding:2px 2px 0;font-size:12px;color:var(--faint)}
+.dh b{font-weight:500;color:var(--muted)}
+.draft{position:relative;overflow:hidden;flex-shrink:0;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color var(--t)}
+.draft>p{font-size:13px;line-height:1.45;text-wrap:pretty}
+.da{display:flex;align-items:center;gap:4px;margin-top:12px}
+.n{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cmp-b{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.intent{padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color var(--t)}
+.intent:focus-within{border-color:var(--accent)}
+.intent textarea{display:block;width:100%;height:38px;resize:none;border:0;outline:0;background:transparent;font:inherit;font-size:13px;line-height:19px;color:var(--ink)}
+.knobs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);transition:border-color var(--t),color var(--t),background-color var(--t),transform var(--t)}
+.pill svg.i{width:14px;height:14px}
+.pill[aria-pressed=true]{border-color:var(--line-strong);background:var(--raise);color:var(--ink);font-weight:500}
+.len{display:grid;grid-template-columns:repeat(3,1fr);flex-shrink:0;width:104px;height:28px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.len button{border-radius:999px;font-size:12px;font-weight:500;text-align:center;color:var(--faint)}
+.len button[aria-pressed=true]{background:var(--raise);color:var(--ink)}
+.voice{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px}
+.voice svg.i{width:14px;height:14px;color:var(--faint)}
+.note{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--faint)}
+.note svg.i{width:14px;height:14px}
+
+/* Status bar */
+.sb{height:26px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 12px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+.sb span{display:inline-flex;align-items:center;gap:6px}
+.sb .r{margin-left:auto}
+.sb svg.i{width:13px;height:13px}
+.ok{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+@media (hover:hover){
+  .ib:hover,.wc:hover,.rb:hover{background:var(--raise);color:var(--ink)}
+  .wc.x:hover{background:#C42B1C;color:#fff}
+  .cmd:hover{border-color:var(--line-strong)}
+  .more:hover,.thread:hover{background:var(--raise);color:var(--ink)}
+  .tw:hover{background:color-mix(in oklab,var(--raise) 55%,transparent)}
+  .tw:hover .draft-btn{opacity:1}
+  .showth:hover{text-decoration:underline}
+  .pick:hover,.draft:hover{border-color:var(--line-strong)}
+  .btn-p:hover{background:color-mix(in oklab,var(--ink) 88%,var(--canvas))}
+  .btn-g:hover{background:var(--raise);color:var(--ink)}
+  .pill:hover,.seg button:hover,.len button:hover{color:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){.k *{transition-duration:.01ms!important}}
+
+/* Presentation: 1:1 when there's room; in a narrow frame, the whole window
+   scaled to fit plus a near-1:1 crop of the Kotodama half. */
+.ov{position:relative}
+.ov .win,.dt .win{position:absolute;left:0;top:0}
+.pres-head,.dt{display:none}
+body.narrow .pres-head{display:flex;justify-content:flex-end;margin-bottom:12px}
+body.narrow .dt{display:block;position:relative;overflow:hidden;margin-top:16px;border-radius:8px}
+body.full{background:light-dark(#E9E7EB,#050506);color-scheme:light dark}
+body.full .ov{margin:24px auto}
+.seg2{display:inline-flex;padding:2px;border:1px solid var(--border,#8885);border-radius:999px}
+.seg2 button{height:24px;padding:0 10px;border-radius:999px;font:500 12px/24px var(--font-sans,system-ui,sans-serif);color:var(--muted-foreground,#888)}
+.seg2 button[aria-pressed=true]{background:var(--secondary,#8883);color:var(--foreground,inherit)}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="logo" viewBox="0 0 1024 1024"><g transform="matrix(1.431871,0,0,1.431871,-221.415936,-186.84062)" fill="currentColor"><path d="M569.5,180.61C577.57,163.68 590.36,148.56 606.72,139.17C602.01,149.78 598.25,161.26 599.02,173.02C600.09,188.37 608.41,201.88 616.67,214.41C628.15,229.050 633.23,248.77 629.74,267.08C627.13,281.52 618.58,294.13 608.25,304.24C604.18,307.79 600.28,311.8 595.21,313.9C598.18,300.45 597.61,285.57 590.5,273.47C581.67,260.77 571.43,248.63 566.19,233.85C560.51,216.55 561.55,197.05 569.5,180.61Z"/><path d="M507.7,213.82C515.94,209.62 524.3,205.48 533.22,202.91C529.01,223.94 527.43,245.99 533.11,266.9C537.33,284.98 546.77,301.4 558.19,315.86C567.03,326.61 576.5,336.83 586.32,346.68C598.5,358.95 610.37,371.77 619.34,386.64C627.71,399.83 632.76,414.85 635.74,430.12C640.64,424.7 643.37,417.56 645.39,410.61C648.57,398.18 647.22,385.18 645.09,372.71C658.63,382.31 670.37,394.28 680.93,407.04C693.04,421.6 702.92,437.9 711.19,454.9C718.87,470.62 723.87,487.49 727.86,504.48C741.04,562.86 729.74,626.18 697.78,676.71C690.13,689.38 680.93,701.05 670.92,711.93C660.36,723.09 649.05,733.67 636.21,742.19C609.96,760.52 579.79,773.5 548.13,778.69C524.9,782.42 501.07,782.38 477.84,778.67C474.28,778.28 470.45,777.53 467.06,779.11C430.74,795.45 394.42,811.79 358.06,828.04C349.09,831.93 340.21,837.88 329.98,836.83C320.33,836.59 311.38,829.8 308.51,820.6C306.23,814.16 307.41,807.16 309.81,800.94C317.55,778.69 325.67,756.57 333.26,734.26C336.83,723.15 341.62,712.42 344.47,701.08C334.46,687.94 324.73,674.47 317.23,659.7C307.62,641.62 300.93,622.1 296.43,602.15C283.57,544.97 294.61,483.09 325.43,433.35C341.51,406.16 363.97,382.87 390.2,365.31C393.81,363 397.37,360.49 401.45,359.08C398.42,373.49 396.8,388.24 396.96,402.98C397.47,413.42 398.41,425.11 405.89,433.15C414.65,442.48 431.97,440.52 438.31,429.38C443.1,421.63 440,412.31 438.3,404.12C433.44,384.01 427.77,363.82 427.58,342.98C427.2,323.39 430.49,303.58 438.42,285.59C444.17,272.45 451.94,260.19 461.24,249.28C474.41,234.79 490.21,222.66 507.7,213.82M470.5,334.95C467.85,352.93 470.83,371.17 475.61,388.54C480.33,406.33 486.85,424.37 484.61,443.08C483.62,457.59 476.57,471.1 466.65,481.52C455.94,492.02 441.07,498.41 426.01,498.26C412.28,498.03 399.31,491.73 388.9,483.08C380.58,476.25 375.5,466.47 371.27,456.78C361.6,469.21 355.64,484.04 350.55,498.81C343.42,520.72 340.53,544.06 342.24,567.04C344.36,590.23 350.37,613.23 361.1,633.96C368.02,646.89 375.97,659.35 385.66,670.4C390.06,675.41 395.19,680.19 397.22,686.75C399.56,692.99 398.3,699.83 396.08,705.91C392.27,716.62 388.77,727.43 385.07,738.18C381.91,746.57 378.89,755.03 376.31,763.62C403.91,751.04 431.63,738.71 459.33,726.35C467.14,722.56 475.87,724.86 483.89,726.54C508.75,731.54 534.64,729.63 559.02,723.03C567.07,720.38 574.96,717.22 582.71,713.78C617.33,697.21 646.42,669.07 663.52,634.64C670.8,619.56 676.78,603.7 679.53,587.13C684.12,562.17 683.46,536.3 677.64,511.61C673.73,495.23 667.84,479.21 658.98,464.84C652.1,478.76 642.54,491.59 629.98,500.88C622.17,506.59 614.06,512.49 604.57,515C605.33,507.64 606.34,500.29 606.8,492.9C608.69,471.31 603.61,449.16 592.31,430.65C575.65,402.84 550.02,382.28 528.94,358.09C518.46,345.82 508.53,332.69 502.54,317.57C498.04,306.18 496.5,293.93 495.37,281.82C481.55,296.15 473.28,315.35 470.5,334.95Z"/></g></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-rt" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+<symbol id="i-views" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-insert" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-userplus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></symbol>
+</svg>
+
+<div class="pres-head"><div class="seg2" role="group" aria-label="Mockup theme"><button type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button type="button" data-set-theme="light" aria-pressed="false">Light</button></div></div>
+
+<div class="ov" id="ov">
+<div class="k win" id="win" data-theme="dark">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span lang="ja">言霊</span></div>
+    <button type="button" class="cmd"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a column<kbd>Ctrl K</kbd></button>
+    <div class="tbr">
+      <button type="button" class="ib" data-toggle-theme aria-label="Switch light or dark"><svg class="i"><use href="#i-contrast"/></svg></button>
+      <span class="wsep"></span>
+      <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+      <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+      <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Sections">
+      <button type="button" class="rb" aria-current="page" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></button>
+      <button type="button" class="rb" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+      <button type="button" class="rb" aria-label="Notifications, 3 new"><svg class="i"><use href="#i-bell"/></svg><span class="badge" aria-hidden="true">3</span></button>
+      <button type="button" class="rb" aria-label="Lists"><svg class="i"><use href="#i-list"/></svg></button>
+      <button type="button" class="rb" aria-label="Worth replying"><svg class="i"><use href="#i-spark"/></svg></button>
+      <button type="button" class="rb" aria-label="Brand voices"><svg class="i"><use href="#i-mic"/></svg></button>
+      <span class="sp"></span>
+      <button type="button" class="rb" aria-label="Add column"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button type="button" class="rb" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+      <button type="button" class="me" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <!-- Column 1: X itself (embedded x.com view), themed with Kotodama tokens -->
+    <section class="col c-fy" aria-label="For You">
+      <header class="ch">
+        <svg class="i" aria-hidden="true"><use href="#i-home"/></svg>
+        <div class="tt"><h2>For You <span class="chip">x.com</span></h2><p>@adenaufal</p></div>
+        <button type="button" class="ib" aria-label="For You column options"><svg class="i"><use href="#i-sliders"/></svg></button>
+      </header>
+      <div class="cb">
+        <button type="button" class="more">Show 14 posts</button>
+        <article class="tw sel">
+          <span class="av c1" aria-hidden="true">R</span>
+          <div>
+            <p class="hd"><b>Rara Prameswari</b><span>@rarabuilds · 12m</span></p>
+            <p class="tx">AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p>
+            <div class="shot" role="img" aria-label="Screenshot: a detailed seven-post thread answered with a generic 'Great point, totally agree' reply">
+              <div class="row"><span class="sav"></span><div><span class="bar" style="width:34%"></span><p>We cut onboarding from 9 steps to 3. Every step we killed, and why it was safe to kill it. (1/7)</p></div></div>
+              <div class="row rp"><span class="sav bot"></span><div><span class="bar" style="width:24%"></span><p>Great point!! Totally agree, this is so insightful.</p><span class="meta">Replied 4 seconds after the post went up</span></div></div>
+            </div>
+            <div class="acts">
+              <span><svg class="i"><use href="#i-reply"/></svg>18</span><span><svg class="i"><use href="#i-rt"/></svg>42</span><span><svg class="i"><use href="#i-heart"/></svg>310</span><span><svg class="i"><use href="#i-views"/></svg>12K</span>
+              <span class="end tag"><svg class="i"><use href="#i-spark"/></svg>In composer</span>
+            </div>
+          </div>
+        </article>
+        <article class="tw hov">
+          <span class="av c2" aria-hidden="true">D</span>
+          <div>
+            <p class="hd"><b>Dimas Arya</b><span>@dimasarya_ · 25m</span></p>
+            <p class="tx" lang="id">Lagi bandingin Electron vs Tauri buat app internal. Di Windows RAM-nya ternyata beda tipis. Yang berat itu isi webview-nya, bukan shell-nya.</p>
+            <div class="acts">
+              <span><svg class="i"><use href="#i-reply"/></svg>7</span><span><svg class="i"><use href="#i-rt"/></svg>3</span><span><svg class="i"><use href="#i-heart"/></svg>54</span><span><svg class="i"><use href="#i-views"/></svg>2.1K</span>
+              <button type="button" class="end draft-btn"><svg class="i"><use href="#i-spark"/></svg>Draft reply</button>
+            </div>
+          </div>
+        </article>
+        <article class="tw">
+          <span class="av c3" aria-hidden="true">N</span>
+          <div>
+            <p class="hd"><b>Nadia Putri</b><span>@nadiaputri · 1h</span></p>
+            <p class="tx">Reply guys aren't the problem. Low-effort replies are. Say one specific thing, or keep scrolling.</p>
+            <div class="acts">
+              <span><svg class="i"><use href="#i-reply"/></svg>31</span><span><svg class="i"><use href="#i-rt"/></svg>120</span><span><svg class="i"><use href="#i-heart"/></svg>1.4K</span><span><svg class="i"><use href="#i-views"/></svg>48K</span>
+              <button type="button" class="end draft-btn"><svg class="i"><use href="#i-spark"/></svg>Draft reply</button>
+            </div>
+          </div>
+        </article>
+        <article class="tw th">
+          <div class="avc"><span class="av c4" aria-hidden="true">F</span><span class="ln"></span></div>
+          <div>
+            <p class="hd"><b>Fajar Nugraha</b><span>@fajarnug · 2h</span></p>
+            <p class="tx" lang="id">1/ Kenapa produk lokal susah dapet 100 user pertama? Thread pendek, dari tiga kali gagal launch.</p>
+            <div class="acts">
+              <span><svg class="i"><use href="#i-reply"/></svg>12</span><span><svg class="i"><use href="#i-rt"/></svg>64</span><span><svg class="i"><use href="#i-heart"/></svg>410</span><span><svg class="i"><use href="#i-views"/></svg>19K</span>
+              <button type="button" class="end draft-btn"><svg class="i"><use href="#i-spark"/></svg>Draft reply</button>
+            </div>
+          </div>
+          <span class="av s20 c4 mini" aria-hidden="true">F</span>
+          <a class="showth" href="#">Show this thread</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Column 2: X itself -->
+    <section class="col c-mn" aria-label="Mentions">
+      <header class="ch">
+        <svg class="i" aria-hidden="true"><use href="#i-at"/></svg>
+        <div class="tt"><h2>Mentions <span class="chip">x.com</span></h2><p>Replies and tags</p></div>
+        <button type="button" class="ib" aria-label="Mentions column options"><svg class="i"><use href="#i-sliders"/></svg></button>
+      </header>
+      <div class="cb">
+        <article class="tw">
+          <span class="av c5" aria-hidden="true">L</span>
+          <div>
+            <p class="hd"><b>Lukman Hakim</b><span>@lukmanhkm · 8m</span></p>
+            <p class="rto">Replying to <span class="at">@adenaufal</span></p>
+            <p class="tx" lang="id">Bisa baca thread yang campur Indo-Inggris nggak? Timeline gue setengah-setengah.</p>
+            <div class="acts"><span><svg class="i"><use href="#i-reply"/></svg>1</span><span><svg class="i"><use href="#i-rt"/></svg>0</span><span><svg class="i"><use href="#i-heart"/></svg>4</span></div>
+          </div>
+        </article>
+        <article class="nt">
+          <span class="ico like" aria-hidden="true"><svg class="i"><use href="#i-heart"/></svg></span>
+          <div>
+            <div class="face" aria-hidden="true"><span class="av s24 c3">N</span><span class="av s24 c6">B</span><span class="av s24 c2">S</span></div>
+            <p class="ntx"><b>Nadia Putri</b> and 12 others liked your reply</p>
+            <p class="q">Reading the thread first is the whole trick. The last post is the least informative part.</p>
+          </div>
+        </article>
+        <article class="tw">
+          <span class="av c6" aria-hidden="true">Z</span>
+          <div>
+            <p class="hd"><b>Zhafir</b><span>@zhafir_dev · 41m</span></p>
+            <p class="tx" lang="id">cc <span class="at">@adenaufal</span>, ini yang kemarin lo bahas soal reply tools yang cuma baca satu post.</p>
+            <div class="acts"><span><svg class="i"><use href="#i-reply"/></svg>2</span><span><svg class="i"><use href="#i-rt"/></svg>1</span><span><svg class="i"><use href="#i-heart"/></svg>9</span></div>
+          </div>
+        </article>
+        <article class="nt">
+          <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-userplus"/></svg></span>
+          <div>
+            <p class="ntx" style="margin-top:0"><b>Ayu Lestari</b> followed you</p>
+            <p class="q">Product designer in Jakarta. Writes about onboarding.</p>
+          </div>
+        </article>
+        <p class="caught"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>You're caught up</p>
+      </div>
+    </section>
+
+    <!-- Column 3: Kotodama's own reading of the two X columns -->
+    <section class="col c-wr" aria-label="Worth replying">
+      <header class="ch">
+        <svg class="i acc" aria-hidden="true"><use href="#i-spark"/></svg>
+        <div class="tt"><h2>Worth replying <span class="chip kd">Kotodama</span></h2><p>Picked from For You and Mentions</p></div>
+        <button type="button" class="ib" aria-label="Worth replying column options"><svg class="i"><use href="#i-sliders"/></svg></button>
+      </header>
+      <div class="cb">
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Filter picks"><button type="button" aria-pressed="true">All<em>3</em></button><button type="button" aria-pressed="false">Questions<em>1</em></button><button type="button" aria-pressed="false">Mutuals<em>1</em></button></div>
+        </div>
+        <p class="reading" role="status"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Reading 6 new posts…</p>
+        <article class="pick sel">
+          <p class="who"><span class="av s24 c1" aria-hidden="true">R</span><b>Rara Prameswari</b><span>12m · For You</span></p>
+          <p class="ex">AI reply tools keep failing for one boring reason: they read the post, not the conversation.</p>
+          <div class="why"><p class="lbl"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Why this one</p><p class="t">She's calling out tools that miss thread context. That's your topic, and at 18 replies there's still room to be seen.</p></div>
+          <div class="chips"><span class="chip">Your topic</span><span class="chip">Early · 18 replies</span><span class="chip">Has image</span></div>
+          <p class="state"><i aria-hidden="true"></i>In composer · 2 drafts</p>
+        </article>
+        <article class="pick">
+          <p class="who"><span class="av s24 c5" aria-hidden="true">L</span><b>Lukman Hakim</b><span>8m · Mention</span></p>
+          <p class="ex" lang="id">Bisa baca thread yang campur Indo-Inggris nggak? Timeline gue setengah-setengah.</p>
+          <div class="why"><p class="lbl"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Why this one</p><p class="t">A direct question to you. A one-line yes with a quick example answers it.</p></div>
+          <div class="chips"><span class="chip">Question</span><span class="chip">Mutual</span></div>
+          <div class="pa"><button type="button" class="btn btn-p"><svg class="i"><use href="#i-spark"/></svg>Draft reply</button><button type="button" class="btn btn-g">Skip</button><button type="button" class="btn btn-g" aria-label="Open on X"><svg class="i"><use href="#i-ext"/></svg></button></div>
+        </article>
+        <article class="pick">
+          <p class="who"><span class="av s24 c2" aria-hidden="true">D</span><b>Dimas Arya</b><span>25m · For You</span></p>
+          <p class="ex" lang="id">Lagi bandingin Electron vs Tauri buat app internal. Di Windows RAM-nya ternyata beda tipis.</p>
+          <div class="why"><p class="lbl"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Why this one</p><p class="t">Electron vs Tauri on Windows. You just made this call, so one concrete data point would land.</p></div>
+          <div class="chips"><span class="chip">Debate</span><span class="chip">Your topic</span></div>
+          <div class="pa"><button type="button" class="btn btn-p"><svg class="i"><use href="#i-spark"/></svg>Draft reply</button><button type="button" class="btn btn-g">Skip</button><button type="button" class="btn btn-g" aria-label="Open on X"><svg class="i"><use href="#i-ext"/></svg></button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Composer: today's Panel, docked as a drawer -->
+    <aside class="cmp" aria-label="Reply composer">
+      <header class="cmp-h">
+        <h1>Reply to <span>@rarabuilds</span></h1>
+        <button type="button" class="ib" aria-label="Keep composer open"><svg class="i"><use href="#i-pin"/></svg></button>
+        <button type="button" class="ib" aria-label="Close composer"><svg class="i"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="cmp-m">
+        <article class="ctx">
+          <p class="who"><span class="av s32 c1" aria-hidden="true">R</span><b>Rara Prameswari</b><span>@rarabuilds · 12m</span></p>
+          <div class="ctx-b">
+            <p>AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p>
+            <span class="thumb" role="img" aria-label="Attached screenshot"><i style="width:70%"></i><i></i><i style="width:82%"></i><i class="gap" style="width:56%"></i><i style="width:74%"></i></span>
+          </div>
+          <button type="button" class="thread"><span class="face" aria-hidden="true"><span class="av s20 c1">R</span><span class="av s20 c1">R</span><span class="av s20 c6">B</span></span>3 earlier posts<svg class="i" aria-hidden="true"><use href="#i-chevr"/></svg></button>
+          <div class="sum"><p class="lbl"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>What they're saying</p><p class="t">Reply tools fail when they only see the last post. Her screenshot shows a "great point, totally agree" reply under a detailed seven-post thread.</p></div>
+        </article>
+        <p class="dh"><b>Drafts</b><span>2 of 3 · Builder voice</span></p>
+        <article class="draft sel">
+          <p>Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</p>
+          <div class="da"><button type="button" class="btn btn-p"><svg class="i"><use href="#i-insert"/></svg>Insert into X</button><button type="button" class="btn btn-g"><svg class="i"><use href="#i-copy"/></svg>Copy</button><button type="button" class="btn btn-g"><svg class="i"><use href="#i-retry"/></svg>Retry</button><span class="n"></span></div>
+        </article>
+        <article class="draft">
+          <p>Same lesson here. Once the model sees the thread and the screenshot, the generic "great point!" replies mostly disappear. The hard part is showing that reading so a person can fix it.</p>
+          <div class="da"><button type="button" class="btn btn-p"><svg class="i"><use href="#i-insert"/></svg>Insert into X</button><button type="button" class="btn btn-g"><svg class="i"><use href="#i-copy"/></svg>Copy</button><button type="button" class="btn btn-g"><svg class="i"><use href="#i-retry"/></svg>Retry</button><span class="n"></span></div>
+        </article>
+      </div>
+      <div class="cmp-b">
+        <div class="intent"><label class="sr" for="intent">What you want to say back</label><textarea id="intent" rows="2" lang="id">setuju. ceritain pengalaman: baca thread + gambar dulu baru nulis. santai, jangan jualan</textarea></div>
+        <div class="knobs">
+          <div class="pills">
+            <button type="button" class="pill" aria-pressed="false"><svg class="i"><use href="#i-brief"/></svg>Formal</button>
+            <button type="button" class="pill" aria-pressed="true"><svg class="i"><use href="#i-coffee"/></svg>Casual</button>
+            <button type="button" class="pill" aria-pressed="false"><svg class="i"><use href="#i-smile"/></svg>Humor</button>
+            <button type="button" class="pill" aria-pressed="false"><svg class="i"><use href="#i-user"/></svg>Pro</button>
+          </div>
+          <div class="len" role="group" aria-label="Reply length"><button type="button" aria-pressed="false">S</button><button type="button" aria-pressed="true">M</button><button type="button" aria-pressed="false">L</button></div>
+        </div>
+        <div class="knobs">
+          <button type="button" class="voice" aria-label="Brand voice: Builder voice"><svg class="i"><use href="#i-mic"/></svg>Builder voice<svg class="i"><use href="#i-chev"/></svg></button>
+          <button type="button" class="btn btn-p btn-go"><svg class="i"><use href="#i-spark"/></svg>Generate reply</button>
+        </div>
+        <p class="note"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Kotodama never posts. Insert fills X's reply box; you press Post.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="sb">
+    <span><i class="ok" aria-hidden="true"></i>x.com session · @adenaufal</span>
+    <span><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Reads only what you open</span>
+    <span class="r">Writing: Claude Sonnet 5</span>
+    <span>Reading: Claude Haiku 4.5</span>
+  </footer>
+</div>
+</div>
+
+<div class="dt" id="dt"></div>
+
+<script>
+(function () {
+  var W = 1536, H = 864, X0 = 749; // X0 = left edge of "Worth replying"
+  var win = document.getElementById('win'), ov = document.getElementById('ov'), dt = document.getElementById('dt');
+
+  document.querySelectorAll('.draft').forEach(function (d) {
+    var p = d.querySelector(':scope > p'), n = d.querySelector('.n');
+    if (p && n) n.textContent = p.textContent.trim().length + '/280';
+  });
+
+  function setTheme(t) {
+    document.querySelectorAll('.k').forEach(function (n) { n.setAttribute('data-theme', t); });
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === t));
+    });
+  }
+
+  function layout() {
+    var vw = document.documentElement.clientWidth, narrow = vw < 900;
+    document.body.classList.toggle('narrow', narrow);
+    document.body.classList.toggle('full', !narrow);
+    var s = Math.min(1, (narrow ? vw : vw - 48) / W);
+    ov.style.width = W * s + 'px';
+    ov.style.height = H * s + 'px';
+    win.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    if (!narrow) return;
+    var ds = vw / (W - X0);
+    dt.style.height = H * ds + 'px';
+    if (!dt.firstChild) {
+      var c = win.cloneNode(true);
+      c.removeAttribute('id');
+      c.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+      c.setAttribute('aria-hidden', 'true');
+      c.inert = true;
+      dt.appendChild(c);
+    }
+    dt.firstChild.style.transform = 'scale(' + ds + ') translateX(-' + X0 + 'px)';
+  }
+
+  document.addEventListener('click', function (e) {
+    var set = e.target.closest('[data-set-theme]');
+    if (set) setTheme(set.getAttribute('data-set-theme'));
+    if (e.target.closest('[data-toggle-theme]')) setTheme(win.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  layout();
+  window.addEventListener('resize', layout);
+})();
+</script>
+</body>
+</html>

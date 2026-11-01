@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Demo mode: a local look-alike of X's sign-in page (x.com/i/flow/login). It loads nothing from the network. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in to X (demo)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#fff}
+body{font:15px/20px TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0F1419;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+main{max-width:364px;margin:0 auto;padding:28px 32px 32px}
+.mark{display:block;width:32px;height:32px;margin:0 auto 24px;stroke:#0F1419;stroke-width:3.4;stroke-linecap:round;fill:none}
+h1{margin:0 0 28px;font-size:31px;line-height:36px;font-weight:800}
+label{display:block;position:relative;border:1px solid #CFD9DE;border-radius:4px;padding:8px 8px 6px}
+label:focus-within{border-color:#1D9BF0;box-shadow:0 0 0 1px #1D9BF0}
+label span{display:block;font-size:13px;line-height:16px;color:#536471}
+label:focus-within span{color:#1D9BF0}
+input{width:100%;margin-top:2px;border:0;padding:0;font-family:inherit;font-size:17px;line-height:24px;color:#0F1419;outline:none;background:none}
+.pill{display:block;width:100%;height:36px;margin-top:24px;border-radius:9999px;font-weight:700}
+.next{border:0;background:#0F1419;color:#fff}
+.next:disabled{opacity:.5;cursor:default}
+.forgot{border:1px solid #CFD9DE;background:#fff;color:#0F1419;margin-top:20px}
+.signup{margin:40px 0 0;color:#536471}
+.signup span{color:#1D9BF0}
+.demo{margin:28px 0 0;padding-top:14px;border-top:1px solid #EFF3F4;font-size:13px;line-height:18px;color:#536471}
+.wait{margin-top:16px;color:#536471;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <!-- A plain X shape, not X's logo. -->
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l16 18M20 3L4 21"/></svg>
+  <h1>Sign in to X</h1>
+  <form id="form" autocomplete="off" novalidate>
+    <label><span>Phone, email, or username</span><input id="who" name="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <button type="submit" class="pill next" id="next" data-kd-demo="sign-in" disabled>Next</button>
+    <button type="button" class="pill forgot">Forgot password?</button>
+  </form>
+  <p class="wait" id="wait" role="status" hidden>Signing in…</p>
+  <p class="signup">Don't have an account? <span>Sign up</span></p>
+  <p class="demo">Demo sign-in. Any name signs you in as @adenaufal, and nothing leaves this PC.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var who = document.getElementById('who');
+  var next = document.getElementById('next');
+  who.addEventListener('input', function () { next.disabled = !who.value.trim(); });
+  // Next is the user's own click; Kotodama's preload reports it and the demo session signs in.
+  document.getElementById('form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (next.disabled) return;
+    next.disabled = true;
+    who.disabled = true;
+    document.getElementById('wait').hidden = false;
+  });
+  who.focus();
+})();
+</script>
+</body>
+</html>

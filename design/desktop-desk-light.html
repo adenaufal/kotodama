@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotodama Desktop: Desk, light</title>
+<!--
+Token plan
+  mist    #ECEFF3  app chrome: a pale overcast spring sky, so the white sheets read as paper laid on it
+  paper   #FFFFFF  sheets (X light mode is white)
+  wash    #F4F5F8  inset surfaces on paper: your draft, the selected row
+  ink     #16151A  text, sumi ink
+  ink-2   #57555F  secondary text, 7.3:1 on paper
+  ink-3   #75727E  meta, 4.7:1 on paper
+  petal   #FFD3E4  Kotodama's highlighter, the only pink fill in the app
+  sakura  #D42F78  Kotodama's marks and ticks, 6.2:1 on paper
+  leaf    #23835A  the x.com session is alive
+Type    Plus Jakarta Sans (Tokotype, drawn for Jakarta) for everything; Zen Kaku Gothic New only for 言霊.
+        14px UI, 18px for the post you are answering, 16px for your draft.
+Layout  rail | queue ranked from your X sources | the conversation set like a page, Kotodama's reading
+        in its margin, your reply growing in place as the next post.
+Signature  Kotodama's reading is drawn on the words: petal highlights on the post, notes beside them.
+Motion  One moment: the highlights rise in when a conversation opens.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&text=%E8%A8%80%E9%9C%8A&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+p,h1,h2{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.k{
+  --mist:#ECEFF3;--paper:#FFFFFF;--wash:#F4F5F8;
+  --ink:#16151A;--ink-2:#57555F;--ink-3:#75727E;
+  --rule:rgb(22 21 26/.08);--rule-2:rgb(22 21 26/.15);
+  --petal:#FFD3E4;--sakura:#D42F78;--leaf:#23835A;
+  --t:140ms cubic-bezier(.2,0,0,1);
+  color-scheme:light;
+  font-family:"Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font-size:14px;line-height:1.45;color:var(--ink);background:var(--mist);
+  -webkit-font-smoothing:antialiased;
+}
+.k :focus-visible{outline:2px solid var(--sakura);outline-offset:2px}
+.jp{font-family:"Zen Kaku Gothic New","Yu Gothic UI",Meiryo,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 1536x864 = 1920x1080 at 125%, the most common Windows setup */
+.win{width:1536px;height:864px;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgb(22 21 26/.18);border-radius:8px;transform-origin:0 0}
+
+/* Title bar */
+.tb{height:40px;flex-shrink:0;display:flex;align-items:center}
+.brand{width:330px;display:flex;align-items:center;gap:9px;padding-left:18px}
+.brand .logo{width:20px;height:20px;color:var(--sakura)}
+.brand b{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.brand .jp{font-size:13px;color:var(--ink-3)}
+.find{flex:0 0 480px;margin:0 auto;height:30px;display:flex;align-items:center;gap:8px;padding:0 6px 0 11px;border-radius:8px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule);color:var(--ink-3);font-size:13px;transition:box-shadow var(--t)}
+.kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:var(--wash);box-shadow:inset 0 -1px 0 var(--rule-2);font-size:12px;font-weight:600;line-height:1;color:var(--ink-2)}
+.find .kbd{margin-left:auto}
+.tbr{width:330px;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.sess{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.sess i{width:7px;height:7px;border-radius:50%;background:var(--leaf)}
+.wcs{display:flex}
+.wc{width:46px;height:40px;display:grid;place-items:center;color:var(--ink-2);transition:background-color var(--t),color var(--t)}
+.wc svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+
+.main{flex:1;min-height:0;display:flex;gap:8px;padding:0 8px 8px 0}
+
+/* Rail */
+.rail{width:56px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:2px}
+.rb{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--ink-2);transition:background-color var(--t),color var(--t),transform var(--t)}
+.rb svg.i{width:20px;height:20px}
+.rb[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.rail .sp{flex:1}
+.me{width:32px;height:32px;margin:6px 0 4px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700}
+
+/* Sheets */
+.sheet{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--rule)}
+.q{width:360px;flex-shrink:0}
+.cv{flex:1}
+.sh{height:52px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px 0 18px;border-bottom:1px solid var(--rule)}
+.sh h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.sh .ct,.sh .src{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.sh .grow{flex:1}
+.ib{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--ink-3);transition:background-color var(--t),color var(--t),transform var(--t)}
+
+/* Queue */
+.tabs{display:flex;gap:20px;padding:0 18px;border-bottom:1px solid var(--rule)}
+.tab{position:relative;height:40px;font-size:13px;font-weight:600;color:var(--ink-3);transition:color var(--t)}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
+.tab em{margin-left:5px;font-style:normal;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.status{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;font-size:13px;color:var(--ink-3)}
+.status svg.i{width:14px;height:14px;color:var(--sakura)}
+.list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.item{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:12px;width:100%;padding:13px 18px 14px;transition:background-color var(--t)}
+.item+.item{box-shadow:inset 0 1px 0 var(--rule)}
+.item[aria-current]{background:var(--wash);box-shadow:none}
+.item[aria-current]+.item{box-shadow:none}
+.item[aria-current]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--ink)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#fff;font-size:13px;font-weight:700;line-height:1}
+.av.l{width:44px;height:44px;font-size:16px}
+.av.s{width:22px;height:22px;font-size:10px}
+.c1{background:#2F7D78}.c2{background:#A0652A}.c3{background:#7A3E6B}.c4{background:#5F7A3A}.c5{background:#A4513A}.c6{background:#4A5A6A}.c7{background:#3D6A99}
+.nm{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:14px;line-height:20px}
+.nm b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm time{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex{margin-top:2px;font-size:14px;line-height:20px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rs{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:13px;line-height:18px;font-weight:500}
+.rs::before{content:"";width:10px;height:3px;flex-shrink:0;border-radius:2px;background:var(--sakura)}
+.qf{flex-shrink:0;display:flex;align-items:center;gap:16px;height:42px;padding:0 18px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+.qf>span{display:inline-flex;align-items:center;gap:5px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;transition:background-color var(--t),box-shadow var(--t),color var(--t),transform var(--t)}
+.btn svg.i{width:15px;height:15px}
+.btn-p{background:var(--ink);color:var(--paper)}
+.btn-p .kbd{background:rgb(255 255 255/.16);box-shadow:none;color:var(--paper)}
+.btn-s{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-2)}
+.btn-g{color:var(--ink-2)}
+.btn-g .kbd{margin-left:2px}
+.btn-tall{height:46px;padding:0 16px}
+.btn:active,.rb:active,.ib:active,.seg button:active{transform:scale(.97)}
+
+/* Conversation */
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.read{position:relative;width:832px;margin:0 auto;padding:22px 0 16px;display:grid;grid-template-columns:560px 232px;column-gap:40px}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px}
+.gut{display:flex;flex-direction:column;align-items:center}
+.ln{flex:1;width:2px;margin-top:6px;border-radius:2px;background:var(--rule-2)}
+.ln.to-next{margin-bottom:-18px}
+.ln.dash{width:0;background:none;border-left:2px dashed var(--rule-2);border-radius:0}
+.earlier{align-items:center;margin-bottom:6px}
+.earlier .gut{position:relative;height:36px;justify-content:flex-start}
+.earlier .face{display:flex;margin-top:4px}
+.face .av{box-shadow:0 0 0 2px var(--paper)}
+.face .av+.av{margin-left:-7px}
+.earlier .ln{position:absolute;top:30px;bottom:-8px;margin:0}
+.earlier button{justify-self:start;font-size:13px;font-weight:600;color:var(--ink-2);transition:color var(--t)}
+.p-h{display:flex;align-items:baseline;gap:8px;font-size:15px;line-height:22px}
+.p-h b{font-weight:700}
+.p-h>span:not(.flip){font-size:14px;color:var(--ink-3)}
+.p-h time{margin-left:auto;font-size:13px;color:var(--ink-3)}
+.p-t{margin-top:3px;font-size:18px;line-height:1.5;letter-spacing:-.005em;text-wrap:pretty}
+.mk{border-radius:2px;box-shadow:inset 0 -.5em 0 var(--petal);-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:rise .32s cubic-bezier(.2,0,0,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{box-shadow:inset 0 0 0 var(--petal)}}
+.shot{position:relative;margin-top:12px;padding:14px 14px 12px;border-radius:12px;background:#FAFAFB;box-shadow:inset 0 0 0 1px var(--rule-2);font-size:13px;line-height:1.4;color:#2A2830}
+.shot .r{display:flex;gap:10px}
+.shot .sa{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:#CFCAD6}
+.shot .sa.bot{background:#A9B0B9}
+.shot .bar{display:block;width:30%;height:7px;margin:4px 0 6px;border-radius:4px;background:#DEDAE3}
+.shot .rp{position:relative;margin:10px -6px 0;padding:8px 6px;border-radius:9px;background:rgb(255 211 228/.45);box-shadow:0 0 0 2px var(--sakura);animation:ring .32s cubic-bezier(.2,0,0,1) .16s both}
+@keyframes ring{from{box-shadow:0 0 0 2px transparent;background:transparent}}
+.shot .meta{display:block;margin-top:2px;font-size:12px;color:#6F6B76}
+.stats{display:flex;gap:22px;margin-top:12px;font-size:13px;line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.stats>span{display:inline-flex;align-items:center;gap:6px}
+.stats b{font-weight:600;color:var(--ink-2)}
+.mine{margin-top:18px}
+.flip{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.flip .ib{width:26px;height:26px}
+.draft{margin-top:6px;padding:14px 16px 12px;border-radius:12px;background:var(--wash)}
+.draft>p{font-size:16px;line-height:1.55;text-wrap:pretty}
+.dact{display:flex;align-items:center;gap:6px;margin-top:12px}
+.dact .n{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* Kotodama's reading, in the margin */
+.notes{position:relative}
+.nh{display:flex;align-items:center;gap:7px;height:24px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.nh svg.i{width:14px;height:14px;color:var(--sakura)}
+.note{position:absolute;left:0;right:0;padding-left:14px;font-size:14px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.note::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--petal)}
+.note b{display:block;margin-bottom:1px;font-size:13px;font-weight:700;color:var(--ink)}
+
+/* Ask bar */
+.ask{flex-shrink:0;padding:14px 0 12px;border-top:1px solid var(--rule)}
+.ask>*{width:832px;margin-left:auto;margin-right:auto;padding-right:272px}
+.ask-row{display:flex;align-items:flex-end;gap:10px}
+.field{flex:1;padding:8px 12px 7px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule-2);transition:box-shadow var(--t)}
+.field:focus-within{box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px rgb(212 47 120/.18)}
+.field label{display:block;font-size:12px;font-weight:600;line-height:16px;color:var(--ink-3)}
+.field textarea{display:block;width:100%;height:44px;margin-top:2px;overflow:hidden;padding:0;resize:none;border:0;outline:0;background:none;font:inherit;font-size:14px;line-height:22px;color:var(--ink)}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--wash)}
+.seg button{height:26px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink-3);transition:background-color var(--t),color var(--t),box-shadow var(--t),transform var(--t)}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--rule),0 1px 2px rgb(22 21 26/.06)}
+.voice{display:inline-flex;align-items:center;gap:6px;height:30px;margin-left:auto;padding:0 8px 0 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--rule-2);font-size:13px;font-weight:600;transition:box-shadow var(--t)}
+.voice svg.i{width:14px;height:14px;color:var(--ink-3)}
+.law{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:var(--ink-3)}
+.law svg.i{width:14px;height:14px}
+
+@media (hover:hover){
+  .wc:hover,.rb:hover,.ib:hover{background:var(--wash);color:var(--ink)}
+  .wc.x:hover{background:#C42B1C;color:#fff}
+  .find:hover{box-shadow:inset 0 0 0 1px var(--rule-2)}
+  .tab:hover,.earlier button:hover{color:var(--ink)}
+  .item:not([aria-current]):hover{background:var(--wash)}
+  .btn-p:hover{background:#2C2A31}
+  .btn-s:hover,.voice:hover{box-shadow:inset 0 0 0 1px rgb(22 21 26/.3)}
+  .btn-g:hover{background:var(--wash);color:var(--ink)}
+  .seg button:not([aria-pressed=true]):hover{color:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){.mk,.shot .rp{animation:none}}
+.dt .mk,.dt .shot .rp{animation:none}
+
+/* Presentation: 1:1 when there is room; in a narrow frame, the whole window
+   scaled to fit, then the conversation at ~84%. */
+.ov{position:relative}
+.ov .win,.dt .win{position:absolute;left:0;top:0}
+.dt{display:none}
+body.narrow .dt{display:block;position:relative;overflow:hidden;margin-top:16px;border-radius:8px}
+body.full{background:#D9DDE3}
+body.full .ov{margin:24px auto}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="logo" viewBox="0 0 1024 1024"><g transform="matrix(1.431871,0,0,1.431871,-221.415936,-186.84062)" fill="currentColor"><path d="M569.5,180.61C577.57,163.68 590.36,148.56 606.72,139.17C602.01,149.78 598.25,161.26 599.02,173.02C600.09,188.37 608.41,201.88 616.67,214.41C628.15,229.05 633.23,248.77 629.74,267.08C627.13,281.52 618.58,294.13 608.25,304.24C604.18,307.79 600.28,311.8 595.21,313.9C598.18,300.45 597.61,285.57 590.5,273.47C581.67,260.77 571.43,248.63 566.19,233.85C560.51,216.55 561.55,197.05 569.5,180.61Z"/><path d="M507.7,213.82C515.94,209.62 524.3,205.48 533.22,202.91C529.01,223.94 527.43,245.99 533.11,266.9C537.33,284.98 546.77,301.4 558.19,315.86C567.03,326.61 576.5,336.83 586.32,346.68C598.5,358.95 610.37,371.77 619.34,386.64C627.71,399.83 632.76,414.85 635.74,430.12C640.64,424.7 643.37,417.56 645.39,410.61C648.57,398.18 647.22,385.18 645.09,372.71C658.63,382.31 670.37,394.28 680.93,407.04C693.04,421.6 702.92,437.9 711.19,454.9C718.87,470.62 723.87,487.49 727.86,504.48C741.04,562.86 729.74,626.18 697.78,676.71C690.13,689.38 680.93,701.05 670.92,711.93C660.36,723.09 649.05,733.67 636.21,742.19C609.96,760.52 579.79,773.5 548.13,778.69C524.9,782.42 501.07,782.38 477.84,778.67C474.28,778.28 470.45,777.53 467.06,779.11C430.74,795.45 394.42,811.79 358.06,828.04C349.09,831.93 340.21,837.88 329.98,836.83C320.33,836.59 311.38,829.8 308.51,820.6C306.23,814.16 307.41,807.16 309.81,800.94C317.55,778.69 325.67,756.57 333.26,734.26C336.83,723.15 341.62,712.42 344.47,701.08C334.46,687.94 324.73,674.47 317.23,659.7C307.62,641.62 300.93,622.1 296.43,602.15C283.57,544.97 294.61,483.09 325.43,433.35C341.51,406.16 363.97,382.87 390.2,365.31C393.81,363 397.37,360.49 401.45,359.08C398.42,373.49 396.8,388.24 396.96,402.98C397.47,413.42 398.41,425.11 405.89,433.15C414.65,442.48 431.97,440.52 438.31,429.38C443.1,421.63 440,412.31 438.3,404.12C433.44,384.01 427.77,363.82 427.58,342.98C427.2,323.39 430.49,303.58 438.42,285.59C444.17,272.45 451.94,260.19 461.24,249.28C474.41,234.79 490.21,222.66 507.7,213.82M470.5,334.95C467.85,352.93 470.83,371.17 475.61,388.54C480.33,406.33 486.85,424.37 484.61,443.08C483.62,457.59 476.57,471.1 466.65,481.52C455.94,492.02 441.07,498.41 426.01,498.26C412.28,498.03 399.31,491.73 388.9,483.08C380.58,476.25 375.5,466.47 371.27,456.78C361.6,469.21 355.64,484.04 350.55,498.81C343.42,520.72 340.53,544.06 342.24,567.04C344.36,590.23 350.37,613.23 361.1,633.96C368.02,646.89 375.97,659.35 385.66,670.4C390.06,675.41 395.19,680.19 397.22,686.75C399.56,692.99 398.3,699.83 396.08,705.91C392.27,716.62 388.77,727.43 385.07,738.18C381.91,746.57 378.89,755.03 376.31,763.62C403.91,751.04 431.63,738.71 459.33,726.35C467.14,722.56 475.87,724.86 483.89,726.54C508.75,731.54 534.64,729.63 559.02,723.03C567.07,720.38 574.96,717.22 582.71,713.78C617.33,697.21 646.42,669.07 663.52,634.64C670.8,619.56 676.78,603.7 679.53,587.13C684.12,562.17 683.46,536.3 677.64,511.61C673.73,495.23 667.84,479.21 658.98,464.84C652.1,478.76 642.54,491.59 629.98,500.88C622.17,506.59 614.06,512.49 604.57,515C605.33,507.64 606.34,500.29 606.8,492.9C608.69,471.31 603.61,449.16 592.31,430.65C575.65,402.84 550.02,382.28 528.94,358.09C518.46,345.82 508.53,332.69 502.54,317.57C498.04,306.18 496.5,293.93 495.37,281.82C481.55,296.15 473.28,315.35 470.5,334.95Z"/></g></symbol>
+<symbol id="i-desk" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-insert" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-reply" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-rt" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+<symbol id="i-views" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.810 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<div class="ov" id="ov">
+<div class="k win" id="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <button type="button" class="find"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></button>
+    <div class="tbr">
+      <span class="sess"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <button type="button" class="rb" aria-current="page" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></button>
+      <button type="button" class="rb" aria-label="Deck, X columns side by side"><svg class="i"><use href="#i-cols"/></svg></button>
+      <button type="button" class="rb" aria-label="Brand voices"><svg class="i"><use href="#i-mic"/></svg></button>
+      <button type="button" class="rb" aria-label="Sent replies"><svg class="i"><use href="#i-hist"/></svg></button>
+      <span class="sp"></span>
+      <button type="button" class="rb" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+      <button type="button" class="me" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <!-- Queue: posts worth answering, ranked across the X sources -->
+    <section class="sheet q" aria-label="Worth a reply">
+      <header class="sh">
+        <h2>Worth a reply</h2><span class="ct">7</span><span class="grow"></span>
+        <button type="button" class="ib" aria-label="What counts as worth a reply"><svg class="i"><use href="#i-filter"/></svg></button>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Sources">
+        <button type="button" class="tab" role="tab" aria-selected="true">Picks<em>7</em></button>
+        <button type="button" class="tab" role="tab" aria-selected="false">For You</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Mentions<em>2</em></button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Lists</button>
+      </div>
+      <p class="status" role="status"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Reading 6 new posts from For You…</p>
+      <div class="list">
+        <button type="button" class="item" aria-current="true">
+          <span class="av c1" aria-hidden="true">R</span>
+          <span><span class="nm"><b>Rara Prameswari</b><time>12m</time></span><span class="ex">AI reply tools keep failing for one boring reason: they read the post, not the conversation.</span><span class="rs">Your topic, and still early</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c5" aria-hidden="true">L</span>
+          <span><span class="nm"><b>Lukman Hakim</b><time>8m</time></span><span class="ex" lang="id">Bisa baca thread yang campur Indo-Inggris nggak? Timeline gue setengah-setengah.</span><span class="rs">Asked you directly</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c2" aria-hidden="true">D</span>
+          <span><span class="nm"><b>Dimas Arya</b><time>25m</time></span><span class="ex" lang="id">Lagi bandingin Electron vs Tauri buat app internal. Di Windows RAM-nya ternyata beda tipis.</span><span class="rs">You just made this call</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c3" aria-hidden="true">N</span>
+          <span><span class="nm"><b>Nadia Putri</b><time>1h</time></span><span class="ex">Reply guys aren't the problem. Low-effort replies are. Say one specific thing, or keep scrolling.</span><span class="rs">Big thread, room for a specific take</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c4" aria-hidden="true">F</span>
+          <span><span class="nm"><b>Fajar Nugraha</b><time>2h</time></span><span class="ex" lang="id">1/ Kenapa produk lokal susah dapet 100 user pertama? Thread pendek, dari tiga kali gagal launch.</span><span class="rs">Few good replies so far</span></span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c7" aria-hidden="true">S</span>
+          <span><span class="nm"><b>Sekar Ayu</b><time>2h</time></span><span class="ex">Anyone drafting with a local model? Latency still kills it for me past 8B.</span><span class="rs">A question in your area</span></span>
+        </button>
+      </div>
+      <footer class="qf"><span><span class="kbd">J</span><span class="kbd">K</span>Move</span><span><span class="kbd">R</span>Reply</span><span><span class="kbd">E</span>Skip</span></footer>
+    </section>
+
+    <!-- The conversation, read like a page -->
+    <section class="sheet cv" aria-label="Conversation">
+      <header class="sh">
+        <h2>Conversation</h2><span class="src">from For You</span><span class="grow"></span>
+        <button type="button" class="btn btn-g">Skip<span class="kbd">E</span></button>
+        <button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg>Open on X</button>
+      </header>
+      <div class="scroll">
+        <div class="read" id="read">
+          <div class="thread">
+            <div class="post earlier">
+              <div class="gut"><span class="face" aria-hidden="true"><span class="av s c1">R</span><span class="av s c6">B</span></span><span class="ln"></span></div>
+              <button type="button">2 earlier posts in this thread</button>
+            </div>
+
+            <article class="post">
+              <div class="gut"><span class="av l c1" aria-hidden="true">R</span><span class="ln dash to-next"></span></div>
+              <div>
+                <p class="p-h"><b>Rara Prameswari</b><span>@rarabuilds</span><time>12m</time></p>
+                <p class="p-t">AI reply tools keep failing for one boring reason: <span class="mk" data-anchor="claim" style="--d:80ms">they read the post, not the conversation</span>. Here's what that looks like in the wild.</p>
+                <div class="shot" role="img" aria-label="Screenshot: a detailed seven-post thread, answered with a generic 'Great point, totally agree' reply four seconds later">
+                  <div class="r"><span class="sa"></span><div><span class="bar"></span><p>We cut onboarding from 9 steps to 3. Every step we killed, and why it was safe to kill it. (1/7)</p></div></div>
+                  <div class="r rp" data-anchor="joke"><span class="sa bot"></span><div><span class="bar" style="width:22%"></span><p>Great point!! Totally agree, this is so insightful.</p><span class="meta">Replied 4 seconds after the post went up</span></div></div>
+                </div>
+                <p class="stats" data-anchor="room">
+                  <span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="mk" style="--d:240ms"><b>18</b> replies</span></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><b>42</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b>310</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg><b>12K</b></span>
+                </p>
+              </div>
+            </article>
+
+            <article class="post mine" aria-label="Your reply, not posted">
+              <div class="gut"><span class="av l me" aria-hidden="true" style="margin:0">A</span></div>
+              <div>
+                <p class="p-h"><b>You</b><span>@adenaufal</span>
+                  <span class="flip"><button type="button" class="ib" aria-label="Previous draft"><svg class="i"><use href="#i-left"/></svg></button>Draft 1 of 3<button type="button" class="ib" aria-label="Next draft"><svg class="i"><use href="#i-right"/></svg></button></span>
+                </p>
+                <div class="draft" data-anchor="draft">
+                  <p id="draft-text">Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</p>
+                  <div class="dact">
+                    <button type="button" class="btn btn-p"><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Insert into X</button>
+                    <button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-retry"/></svg>Rewrite</button>
+                    <button type="button" class="btn btn-g"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+                    <span class="n" id="draft-count"></span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="notes" id="notes" aria-label="Kotodama's reading">
+            <p class="nh"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Kotodama's reading</p>
+            <p class="note" data-for="claim"><b>Her point</b>Tools answer the last post and miss the thread around it.</p>
+            <p class="note" data-for="joke"><b>The screenshot</b>A "great point!!" reply four seconds after a seven-post thread. That's the joke.</p>
+            <p class="note" data-for="room"><b>Timing</b>18 replies in 12 minutes. Early enough to be read.</p>
+            <p class="note" data-for="draft"><b>Your draft</b>No product pitch, as you asked. Keeps her dry tone.</p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="ask">
+        <div class="ask-row">
+          <div class="field"><label for="intent">What do you want to say?</label><textarea id="intent" rows="1" lang="id">setuju. ceritain pengalaman: baca thread + gambar dulu baru nulis. santai, jangan jualan</textarea></div>
+          <button type="button" class="btn btn-p btn-tall"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft replies<span class="kbd">Ctrl ↵</span></button>
+        </div>
+        <div class="ctrl">
+          <div class="seg" role="group" aria-label="Tone"><button type="button" aria-pressed="false">Formal</button><button type="button" aria-pressed="true">Casual</button><button type="button" aria-pressed="false">Humor</button><button type="button" aria-pressed="false">Pro</button></div>
+          <div class="seg" role="group" aria-label="Length"><button type="button" aria-pressed="false">Short</button><button type="button" aria-pressed="true">Medium</button><button type="button" aria-pressed="false">Long</button></div>
+          <button type="button" class="voice" aria-label="Brand voice: Builder voice"><svg class="i"><use href="#i-mic"/></svg>Builder voice<svg class="i"><use href="#i-down"/></svg></button>
+        </div>
+        <p class="law"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Kotodama never posts. Insert opens X's reply box with this text, and you press Post.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+
+<div class="dt" id="dt"></div>
+
+<script>
+(function () {
+  var W = 1536, H = 864, X0 = 544, Y0 = 93, XW = 872; // crop = the reading column and its margin, below the headers
+  var win = document.getElementById('win'), ov = document.getElementById('ov'), dt = document.getElementById('dt');
+
+  function relTop(el, root) { var y = 0; while (el && el !== root) { y += el.offsetTop; el = el.offsetParent; } return y; }
+
+  // Margin notes sit level with the words they talk about, pushed down if they would overlap.
+  function placeNotes() {
+    var read = document.getElementById('read'), notes = document.getElementById('notes');
+    var base = relTop(notes, read), floor = notes.querySelector('.nh').offsetHeight + 12;
+    notes.querySelectorAll('.note').forEach(function (n) {
+      var a = read.querySelector('[data-anchor="' + n.getAttribute('data-for') + '"]');
+      var top = Math.max(relTop(a, read) - base, floor);
+      n.style.top = top + 'px';
+      floor = top + n.offsetHeight + 14;
+    });
+  }
+
+  function layout() {
+    var vw = document.documentElement.clientWidth, narrow = vw < 900;
+    document.body.classList.toggle('narrow', narrow);
+    document.body.classList.toggle('full', !narrow);
+    var s = Math.min(1, (narrow ? vw : vw - 48) / W);
+    ov.style.width = W * s + 'px';
+    ov.style.height = H * s + 'px';
+    win.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    dt.textContent = '';
+    if (!narrow) return;
+    var ds = vw / XW, c = win.cloneNode(true);
+    dt.style.height = (H - Y0) * ds + 'px';
+    c.removeAttribute('id');
+    c.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    c.querySelectorAll('label[for]').forEach(function (n) { n.removeAttribute('for'); });
+    c.setAttribute('aria-hidden', 'true');
+    c.inert = true;
+    c.style.transform = 'scale(' + ds + ') translate(-' + X0 + 'px,-' + Y0 + 'px)';
+    dt.appendChild(c);
+  }
+
+  function init() {
+    document.getElementById('draft-count').textContent = document.getElementById('draft-text').textContent.trim().length + '/280';
+    placeNotes();
+    layout();
+  }
+
+  init();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(init);
+  window.addEventListener('resize', layout);
+})();
+</script>
+</body>
+</html>

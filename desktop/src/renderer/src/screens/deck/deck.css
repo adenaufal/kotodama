@@ -1,0 +1,78 @@
+/* Deck, from design/prototype/deck.html. Scoped under .deck because page CSS
+   is global once bundled. The prototype's post styles (.xp and friends) are
+   not here: posts are X's own UI inside the native views. */
+
+.deck{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.deck>.banner{flex-shrink:0}
+/* Scrolls sideways when columns overflow, snapping to column starts. The 1px pad keeps
+   each sheet's hairline ring out of the clip. data-xclip: a column partly out of view
+   shows its snapshot instead of the live view. */
+.deck .cols{flex:1;min-height:0;display:flex;gap:8px;margin:-1px;padding:1px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding-inline:1px;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.deck[data-state=expired] .cols{opacity:.5;pointer-events:none}
+.deck .xcol{width:344px;scroll-snap-align:start}
+
+/* Column header */
+.deck .ch{height:52px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--rule)}
+.deck .ch>svg.i{width:18px;height:18px;color:var(--ink-2)}
+.deck .ch-t{flex:1;min-width:0;margin-left:2px}
+.deck .ch-t h2{overflow:hidden;font-size:16px;font-weight:700;line-height:20px;letter-spacing:-.01em;white-space:nowrap;text-overflow:ellipsis}
+.deck .ch-t p{overflow:hidden;font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
+.deck .ch .dot{flex-shrink:0;margin:0 3px}
+.deck .ch .ib[aria-expanded=true]{background:var(--wash);color:var(--ink)}
+
+/* Notes above and below the view */
+.deck .pnote{flex-shrink:0;display:flex;align-items:flex-start;gap:8px;padding:8px 16px;border-bottom:1px solid var(--rule);font-size:12px;line-height:18px;color:var(--ink-3)}
+.deck .pnote svg.i{width:14px;height:14px;margin-top:2px}
+.deck .cnote{flex-shrink:0;display:flex;align-items:flex-start;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--rule);font-size:12px;line-height:18px;color:var(--ink-3)}
+.deck .cnote svg.i{width:14px;height:14px;margin-top:2px}
+
+/* The slot the native view sits over, and what is painted under it */
+.deck .xbody{flex:1;min-height:0;overflow:hidden;background:var(--paper)}
+.deck .skl{height:100%;overflow:hidden}
+.deck .xcol .status{padding:0 16px;border-bottom:1px solid var(--rule)}
+.deck .skp{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;padding:14px 16px 18px;border-bottom:1px solid var(--rule)}
+.deck .skp .av-sk{width:40px;height:40px;border-radius:50%}
+.deck .skp .ln-sk{display:flex;flex-direction:column;gap:11px;padding-top:5px}
+.deck .cerr{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px 16px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.deck .cerr>svg.i{width:18px;height:18px;color:var(--danger)}
+.deck .cerr b{font-weight:600;color:var(--ink)}
+
+/* No columns, or no X session */
+.deck .xcol.none{display:grid;place-items:center;padding:24px}
+.deck .deck-out{flex:1;display:grid;place-items:center;padding:24px}
+
+/* Ghost column */
+.deck .ghost{display:flex;width:52px;flex-shrink:0;border:1px dashed var(--rule-2);border-radius:14px;scroll-snap-align:end}
+.deck .add-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;border-radius:13px;color:var(--ink-2);font-size:13px;font-weight:600;transition:background-color var(--t),color var(--t)}
+.deck .add-col .pl{display:grid;place-items:center;width:30px;height:30px}
+.deck .add-col .pl svg.i{width:18px;height:18px}
+.deck .add-col .vt{writing-mode:vertical-rl}
+.deck .add-col:focus-visible{outline-offset:-4px}
+
+/* Add a column dialog */
+.deck .addcol{width:600px}
+.deck .addcol-f{display:contents}
+.deck .src-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.deck .src{padding:14px}
+.deck .src-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.deck .src b{display:block;margin-top:10px;font-size:14px;font-weight:700;line-height:20px}
+.deck .src .src-d{display:block;overflow:hidden;font-size:12px;line-height:18px;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
+.deck .need{min-height:87px;margin-top:20px}
+.deck .need-2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.deck .addcol .check{margin-top:18px}
+.deck .addcol .dlg-b>.hint.err:last-child{margin-top:12px}
+.deck .addcol .dlg-f .left{display:flex;align-items:center;gap:8px}
+.deck .addcol .dlg-f .left svg.i{width:14px;height:14px}
+
+/* A column's menu, placed under its button by ColumnMenu */
+.deck .colmenu{width:248px}
+.deck .mi-2{align-items:flex-start;padding-top:8px;padding-bottom:8px}
+.deck .mi-2 svg.i{margin-top:1px}
+.deck .mi-2 .meta{display:block;margin-left:0}
+.deck .mi .mirror{transform:scaleX(-1)}
+.deck .mi.danger,.deck .mi.danger svg.i{color:var(--danger)}
+
+@media (hover:hover){
+  .deck .add-col:hover{background:var(--paper);color:var(--ink)}
+  .deck .mi.danger:hover{background:var(--danger-soft)}
+}

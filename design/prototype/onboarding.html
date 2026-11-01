@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+/* One sheet (1518x814). Step bar 56px on top, footer 85px pinned at the bottom,
+   so each step body gets 673px (609px inside its padding). Everything sits in a 560px column. */
+.ob{flex:1}
+.ob-bar{flex-shrink:0;display:flex;align-items:center;gap:16px;width:560px;height:56px;margin:0 auto;padding-top:36px}
+.steps{flex:1;display:flex;gap:4px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--wash-2)}
+.win[data-state="welcome"] .steps span:nth-child(-n+1),
+.win[data-state="x"] .steps span:nth-child(-n+2),
+.win[data-state="x-done"] .steps span:nth-child(-n+2),
+.win[data-state="ai"] .steps span:nth-child(-n+3),
+.win[data-state="voice"] .steps span:nth-child(-n+4),
+.win[data-state="sources"] .steps span:nth-child(-n+5),
+.win[data-state="done"] .steps span{background:var(--ink)}
+.sn{font-size:12px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.step{flex:1;min-height:0;display:flex;flex-direction:column}
+.ob-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:40px 0 24px;overflow-y:auto;scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.ob-col{flex-shrink:0;width:560px;margin:0 auto}
+.ob-col.mid{margin:auto}
+.ob-f{flex-shrink:0;display:flex;align-items:center;gap:12px;width:560px;margin:0 auto;padding:16px 0 28px;border-top:1px solid var(--rule)}
+.ob-f .back{margin-left:-8px;padding:0 14px 0 8px}
+.fmeta{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:var(--ink-3)}
+.okline{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:20px;color:var(--leaf)}
+.okline svg.i{width:15px;height:15px}
+.fine{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.fine svg.i{width:15px;height:15px;margin-top:2px}
+
+/* Welcome */
+.hero{display:block;width:64px;height:64px;margin-left:-12px;color:var(--sakura)}
+.prin{margin-top:28px}
+.prin .row{gap:14px;padding:14px 0}
+.ico{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.ico svg.i{width:18px;height:18px}
+.prin .row .rt span{color:var(--ink-2)}
+
+/* Sign in to X: X's own login page, framed. Hex colors below are X's, inside the x.com frame only. */
+.xs{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;margin-top:24px}
+.xnote{display:flex;align-items:center;gap:8px;height:20px;margin-bottom:8px;font-size:12px;color:var(--ink-3)}
+.xlogin{display:flex;flex-direction:column;padding:20px 20px 28px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--rule-2);color:#0F1419}
+.xlogo{display:block;width:28px;height:28px;margin:0 auto;fill:#0F1419}
+.xl-t{margin-top:24px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+.xfield{position:relative;display:block;height:56px;margin-top:24px;border-radius:4px;box-shadow:inset 0 0 0 1px #CFD9DE;cursor:text}
+.xfield input{position:absolute;inset:0;width:100%;height:100%;padding:22px 8px 4px;border:0;border-radius:4px;background:none;font-size:17px;color:#0F1419}
+.xfield input:focus-visible{outline:0}
+.xfield span{position:absolute;left:8px;top:16px;font-size:17px;line-height:24px;color:#536471;pointer-events:none}
+.xfield:focus-within{box-shadow:inset 0 0 0 2px #1D9BF0}
+.xfield:focus-within span{color:#1D9BF0}
+.xfield input:focus+span,.xfield input:not(:placeholder-shown)+span{top:7px;font-size:13px;line-height:16px}
+.xbtn{display:flex;align-items:center;justify-content:center;width:100%;height:36px;border-radius:9999px;font-size:15px;font-weight:700;text-align:center;transition:background-color var(--t)}
+.xbtn-p{margin-top:24px;background:#0F1419;color:#fff}
+.xbtn-s{margin-top:12px;background:#fff;color:#0F1419;box-shadow:inset 0 0 0 1px #CFD9DE}
+.xl-s{margin-top:32px;font-size:15px;line-height:20px;color:#536471}
+.xl-a{color:#1D9BF0}
+.tips{padding-top:28px}
+.tip{display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.tip+.tip{margin-top:20px}
+.tip svg.i{margin-top:2px;color:var(--ink-3)}
+.tip b{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+
+/* Signed in */
+.who{display:flex;align-items:center;gap:14px;margin-top:24px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.who-t{flex:1;min-width:0}
+.who-n{display:flex;align-items:baseline;gap:6px;font-size:15px;line-height:22px}
+.who-n b{font-weight:700}
+.who-n span{font-size:14px;color:var(--ink-3)}
+.who .okline{margin-top:2px}
+.perm li{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14px;line-height:20px;color:var(--ink-2)}
+.perm svg.i{color:var(--ink-3)}
+
+/* AI */
+.prov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.prov svg.pi{display:block;width:18px;height:18px;margin-bottom:10px;color:var(--ink-3)}
+.prov b{display:block;font-size:14px;font-weight:600;line-height:20px}
+.pm{display:block;margin-top:2px;font-size:13px;color:var(--ink-3)}
+.keyrow{display:flex;gap:8px}
+.keyrow .input{flex:1;min-width:0}
+.keyrow .btn{height:38px}
+
+/* Voice */
+.vopts{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.vt{display:flex;align-items:center;gap:8px;min-height:20px;padding-right:28px}
+.vt b{font-size:14px;font-weight:600;line-height:20px}
+.chip.rec{height:20px;padding:0 6px}
+.vd{display:block;margin-top:2px;padding-right:28px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.choice.vtpl{padding:0;cursor:default}
+.vhead{display:block;padding:14px 16px;cursor:pointer}
+.tpls{display:flex;flex-direction:column;gap:2px;margin:0 16px;padding:6px 0 10px;border-top:1px solid var(--rule)}
+.tpl{display:flex;align-items:center;gap:12px;height:36px;margin:0 -10px;padding:0 10px;border-radius:8px;font-size:13px;cursor:pointer;transition:background-color var(--t)}
+.tpl b{flex-shrink:0;width:120px;font-weight:600}
+.tpl q{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-2)}
+.tpl svg.i{opacity:0}
+.tpl:has(input:checked){background:var(--wash)}
+.tpl:has(input:checked) svg.i{opacity:1}
+.tpl:has(input:focus-visible){outline:2px solid var(--sakura);outline-offset:-2px}
+/* The template card holds its own radios, so it is "selected" only when its main radio is */
+.choice.vtpl:has(.tpls input:focus-visible){outline:0}
+.choice.vtpl:not(:has(.vmain:checked)){box-shadow:inset 0 0 0 1px var(--rule-2)}
+.choice.vtpl:not(:has(.vmain:checked)) .tick{opacity:0}
+.choice.vtpl:not(:has(.vmain:checked)) .tpls{display:none}
+
+/* Sources */
+.src{margin-top:16px}
+.src .row{align-items:flex-start;gap:14px;padding:12px 0}
+.src .row>svg.i{width:18px;height:18px;margin-top:1px;color:var(--ink-3)}
+.src .rt .chips{margin-top:8px}
+.src .rt .chip{display:inline-flex;margin-top:0;font-size:12px;line-height:normal;color:var(--ink-2)}
+.topics{margin-top:24px}
+.topics .lbl span{margin-left:8px;font-weight:400;color:var(--ink-3)}
+
+/* Done */
+.sum{margin-top:24px}
+.sum .row{gap:14px;padding:12px 0}
+.sum .row>svg.i{width:18px;height:18px;color:var(--leaf)}
+.sum .row .rt span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.keys{display:flex;align-items:center;gap:6px;height:44px;margin-top:24px;padding:0 14px;border-radius:12px;background:var(--wash);font-size:13px;color:var(--ink-2)}
+.keys>svg.i{margin-right:4px;color:var(--ink-3)}
+.keys b{margin-right:8px;font-weight:600;color:var(--ink)}
+.keys .kbd{background:var(--paper)}
+.kl{margin-right:12px}
+.kl:last-child{margin-right:0}
+
+@media (hover:hover){
+  .choice.vtpl:not(:has(.vmain:checked)):hover{box-shadow:inset 0 0 0 1px var(--rule-3)}
+  .tpl:not(:has(input:checked)):hover{background:var(--wash)}
+  .xbtn-p:hover{background:#272C30}
+  .xbtn-s:hover{background:rgb(15 20 25/.1)}
+  .xl-a:hover{text-decoration:underline}
+}
+</style>
+</head>
+<body data-states="welcome:Welcome|x:Sign in to X|x-done:Signed in|ai:AI|voice:Voice|sources:Sources|done:Done" data-overlays="">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <span class="grow"></span>
+    <div class="tbr">
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main solo">
+    <main class="sheet ob" aria-label="Set up Kotodama">
+      <div class="ob-bar">
+        <div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="sn"><span data-when="welcome">Step 1 of 6</span><span data-when="x x-done">Step 2 of 6</span><span data-when="ai">Step 3 of 6</span><span data-when="voice">Step 4 of 6</span><span data-when="sources">Step 5 of 6</span><span data-when="done">Step 6 of 6</span></p>
+      </div>
+
+      <!-- 1. Welcome -->
+      <section class="step" data-when="welcome" aria-labelledby="h-welcome">
+        <div class="ob-body">
+          <div class="ob-col mid">
+            <svg class="hero" aria-hidden="true"><use href="#logo"/></svg>
+            <h1 class="h1 mt-24" id="h-welcome">Reply on X in your own words.</h1>
+            <p class="lede">Kotodama runs X in this window, picks out the posts worth a reply, and drafts one with you.</p>
+            <ul class="rows prin">
+              <li class="row"><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></span><span class="rt"><b>Reads the conversation first</b><span>The thread and its images, before it drafts a word.</span></span></li>
+              <li class="row"><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span><span class="rt"><b>Drafts in your voice</b><span>Brand voices you define, in English, Indonesian or both.</span></span></li>
+              <li class="row"><span class="ico" aria-hidden="true"><svg class="i"><use href="#i-send"/></svg></span><span class="rt"><b>You press Post</b><span>Kotodama never posts. It hands the draft to X's reply box.</span></span></li>
+            </ul>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <span class="fmeta">Takes about 3 minutes. You can change it all later.</span>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-p btn-lg" data-set-state="x">Set up Kotodama</button>
+        </footer>
+      </section>
+
+      <!-- 2. Sign in to X -->
+      <section class="step" data-when="x" aria-labelledby="h-x">
+        <div class="ob-body">
+          <div class="ob-col">
+            <h1 class="h1" id="h-x">Sign in to X</h1>
+            <p class="lede">This is X's own sign-in page. Kotodama keeps the session on this PC.</p>
+            <div class="xs">
+              <div>
+                <p class="xnote"><span class="tag-x">x.com</span>X's page, running inside Kotodama</p>
+                <div class="xlogin" role="region" aria-label="x.com sign-in page">
+                  <svg class="xlogo" viewBox="0 0 24 24" role="img" aria-label="X"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+                  <h2 class="xl-t">Sign in to X</h2>
+                  <label class="xfield"><input type="text" placeholder=" " autocomplete="username" spellcheck="false"><span>Phone, email, or username</span></label>
+                  <button type="button" class="xbtn xbtn-p" data-set-state="x-done">Next</button>
+                  <button type="button" class="xbtn xbtn-s">Forgot password?</button>
+                  <p class="xl-s">Don't have an account? <button type="button" class="xl-a">Sign up</button></p>
+                </div>
+              </div>
+              <div class="tips">
+                <div class="tip"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><p><b>Use your X username and password.</b> Google and Apple sign-in usually don't work inside desktop apps.</p></div>
+                <div class="tip"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><p><b>Your password goes to X, not to Kotodama.</b> Kotodama reads what X shows you in this window.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="welcome"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <span class="fmeta">Sign in to X to continue</span>
+          <button type="button" class="btn btn-p btn-lg" disabled>Continue</button>
+        </footer>
+      </section>
+
+      <!-- 2b. Signed in to X -->
+      <section class="step" data-when="x-done" aria-labelledby="h-xdone">
+        <div class="ob-body">
+          <div class="ob-col mid">
+            <h1 class="h1" id="h-xdone">Signed in to X</h1>
+            <p class="lede">Kotodama keeps this session on this PC. You can sign out any time in Settings.</p>
+            <div class="who">
+              <span class="av l me" aria-hidden="true">A</span>
+              <div class="who-t">
+                <p class="who-n"><b>Ade</b><span>@adenaufal</span></p>
+                <p class="okline"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg>Signed in</p>
+              </div>
+              <button type="button" class="btn btn-s btn-sm" data-set-state="x">Use another account</button>
+            </div>
+            <p class="lbl mt-24">What Kotodama does with this session</p>
+            <ul class="rows perm">
+              <li><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Reads the posts X loads in the views you open</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-insert"/></svg>Puts your draft in X's reply box when you choose Insert</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Never posts, likes, follows or scrolls on its own</li>
+            </ul>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="welcome"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-p btn-lg" data-set-state="ai">Continue</button>
+        </footer>
+      </section>
+
+      <!-- 3. Choose your AI -->
+      <section class="step" data-when="ai" aria-labelledby="h-ai">
+        <div class="ob-body">
+          <div class="ob-col">
+            <h1 class="h1" id="h-ai">Choose your AI</h1>
+            <p class="lede">Kotodama drafts with your own API key, so usage is billed by your provider. Pick the one you have a key for.</p>
+            <div class="prov" role="radiogroup" aria-label="AI provider">
+              <label class="choice"><input type="radio" name="prov" value="openai"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><svg class="i pi" aria-hidden="true"><use href="#i-cpu"/></svg><b>OpenAI</b><span class="pm">GPT-5 mini</span></label>
+              <label class="choice"><input type="radio" name="prov" value="gemini"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><svg class="i pi" aria-hidden="true"><use href="#i-cpu"/></svg><b>Google Gemini</b><span class="pm">Gemini 2.5 Flash</span></label>
+              <label class="choice"><input type="radio" name="prov" value="claude" checked><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><svg class="i pi" aria-hidden="true"><use href="#i-cpu"/></svg><b>Anthropic Claude</b><span class="pm">Claude Sonnet 5</span></label>
+            </div>
+            <div class="mt-24">
+              <label class="lbl" for="ob-key">Anthropic API key</label>
+              <div class="keyrow">
+                <input id="ob-key" class="input mono" type="password" value="sk-ant-api03-Hq7vN2kT9xR4mB8cW1pL6zY3" autocomplete="off" spellcheck="false" aria-describedby="ob-key-ok">
+                <button type="button" class="btn btn-s">Test key</button>
+              </div>
+              <p class="okline mt-12" id="ob-key-ok"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg>Key works. Writing with Claude Sonnet 5.</p>
+              <p class="hint">Images are read with Claude Haiku 4.5. You can change both models later in Settings.</p>
+            </div>
+            <p class="fine mt-24"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Stored with Windows protection (DPAPI) on this PC. Only post text and images you open are sent to your provider.</p>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="x-done"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-p btn-lg" data-set-state="voice">Continue</button>
+        </footer>
+      </section>
+
+      <!-- 4. Voice -->
+      <section class="step" data-when="voice" aria-labelledby="h-voice">
+        <div class="ob-body">
+          <div class="ob-col">
+            <h1 class="h1" id="h-voice">How do you sound?</h1>
+            <p class="lede">Drafts follow a brand voice: who's talking, the tone, and words you never use. Pick a starting point. You can edit it later in Voices.</p>
+            <div class="vopts" role="radiogroup" aria-label="Start your voice">
+              <label class="choice">
+                <input type="radio" name="vstart" value="learn">
+                <span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="vt"><b>Learn from my posts</b><span class="chip rec">Recommended</span></span>
+                <span class="vd">When you open your profile in Deck, Kotodama reads your recent posts there and proposes a voice for you to check.</span>
+              </label>
+              <div class="choice vtpl">
+                <label class="vhead">
+                  <input type="radio" name="vstart" value="template" class="vmain" checked>
+                  <span class="vt"><b>Start from a template</b></span>
+                  <span class="vd">Pick one now and adjust it as you go.</span>
+                </label>
+                <span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <div class="tpls" role="radiogroup" aria-label="Template">
+                  <label class="tpl"><input type="radio" name="tpl" value="builder" checked><b>Builder</b><q>What worked for us: read the thread first.</q><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></label>
+                  <label class="tpl"><input type="radio" name="tpl" value="friendly"><b>Friendly expert</b><q lang="id">Setuju banget. Tip kecil: baca full thread dulu.</q><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></label>
+                  <label class="tpl"><input type="radio" name="tpl" value="formal"><b>Formal office</b><q lang="id">Terima kasih atas wawasannya, sangat relevan.</q><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></label>
+                </div>
+              </div>
+              <label class="choice">
+                <input type="radio" name="vstart" value="own">
+                <span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="vt"><b>Write it myself</b></span>
+                <span class="vd">Describe who's talking, set the tone, and list words to avoid.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="ai"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-p btn-lg" data-set-state="sources">Continue</button>
+        </footer>
+      </section>
+
+      <!-- 5. Sources -->
+      <section class="step" data-when="sources" aria-labelledby="h-sources">
+        <div class="ob-body">
+          <div class="ob-col">
+            <h1 class="h1" id="h-sources">Where should Kotodama look?</h1>
+            <p class="lede">Kotodama ranks posts from these X views for your queue. Each one is a column in Deck.</p>
+            <div class="rows src">
+              <div class="row">
+                <svg class="i" aria-hidden="true"><use href="#i-home"/></svg>
+                <span class="rt"><b id="src-fy">For You</b><span>X's main timeline.</span></span>
+                <label class="switch"><input type="checkbox" checked aria-labelledby="src-fy"><span class="track"></span></label>
+              </div>
+              <div class="row">
+                <svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
+                <span class="rt"><b id="src-fo">Following</b><span>Posts from people you follow, newest first.</span></span>
+                <label class="switch"><input type="checkbox" checked aria-labelledby="src-fo"><span class="track"></span></label>
+              </div>
+              <div class="row">
+                <svg class="i" aria-hidden="true"><use href="#i-at"/></svg>
+                <span class="rt"><b id="src-me">Mentions</b><span>Replies to you and posts that mention @adenaufal.</span></span>
+                <label class="switch"><input type="checkbox" checked aria-labelledby="src-me"><span class="track"></span></label>
+              </div>
+              <div class="row">
+                <svg class="i" aria-hidden="true"><use href="#i-list"/></svg>
+                <div class="rt"><b id="src-li">Lists</b>
+                  <div class="chips">
+                    <span class="chip">Indie builders ID<button type="button" class="x" aria-label="Remove Indie builders ID"><svg class="i"><use href="#i-x"/></svg></button></span>
+                    <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Pick a list</button>
+                  </div>
+                </div>
+                <label class="switch"><input type="checkbox" checked aria-labelledby="src-li"><span class="track"></span></label>
+              </div>
+              <div class="row">
+                <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+                <div class="rt"><b id="src-se">Search terms</b>
+                  <div class="chips">
+                    <span class="chip">reply tools<button type="button" class="x" aria-label="Remove search reply tools"><svg class="i"><use href="#i-x"/></svg></button></span>
+                    <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add search</button>
+                  </div>
+                </div>
+                <label class="switch"><input type="checkbox" checked aria-labelledby="src-se"><span class="track"></span></label>
+              </div>
+            </div>
+            <div class="topics">
+              <p class="lbl">Topics<span>Posts about these rank higher.</span></p>
+              <div class="chips">
+                <span class="chip">AI tools<button type="button" class="x" aria-label="Remove AI tools"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip">Design systems<button type="button" class="x" aria-label="Remove Design systems"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip">Indonesian startups<button type="button" class="x" aria-label="Remove Indonesian startups"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add topic</button>
+              </div>
+            </div>
+            <p class="fine mt-24"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Kotodama only reads these while they're open in the app.</p>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="voice"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-p btn-lg" data-set-state="done">Continue</button>
+        </footer>
+      </section>
+
+      <!-- 6. Done -->
+      <section class="step" data-when="done" aria-labelledby="h-done">
+        <div class="ob-body">
+          <div class="ob-col mid">
+            <h1 class="h1" id="h-done">You're set up</h1>
+            <p class="lede">Open Desk to see posts worth a reply. Your queue fills as X loads the views you picked.</p>
+            <ul class="rows sum">
+              <li class="row"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg><span class="rt"><b>X account</b><span>@adenaufal, signed in on this PC</span></span><button type="button" class="btn btn-g btn-sm" data-set-state="x-done" aria-label="Change X account">Change</button></li>
+              <li class="row"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg><span class="rt"><b>AI</b><span>Anthropic Claude: Sonnet 5 writes, Haiku 4.5 reads images</span></span><button type="button" class="btn btn-g btn-sm" data-set-state="ai" aria-label="Change AI">Change</button></li>
+              <li class="row"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg><span class="rt"><b>Voice</b><span>Builder voice, from the Builder template</span></span><button type="button" class="btn btn-g btn-sm" data-set-state="voice" aria-label="Change voice">Change</button></li>
+              <li class="row"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg><span class="rt"><b>Sources</b><span>For You, Following, Mentions, Indie builders ID, “reply tools”</span></span><button type="button" class="btn btn-g btn-sm" data-set-state="sources" aria-label="Change sources">Change</button></li>
+            </ul>
+            <div class="keys">
+              <svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>
+              <b>Desk shortcuts</b>
+              <span class="kbd">J</span><span class="kbd">K</span><span class="kl">Move</span>
+              <span class="kbd">R</span><span class="kl">Reply</span>
+              <span class="kbd">Ctrl K</span><span class="kl">Command</span>
+            </div>
+          </div>
+        </div>
+        <footer class="ob-f">
+          <button type="button" class="btn btn-g btn-lg back" data-set-state="sources"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Back</button>
+          <span class="grow"></span>
+          <a class="btn btn-p btn-lg" href="desk.html"><svg class="i" aria-hidden="true"><use href="#i-desk"/></svg>Open Desk</a>
+        </footer>
+      </section>
+    </main>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

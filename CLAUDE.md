@@ -8,6 +8,8 @@ Kotodama (言霊) is a Chrome/Edge extension for **replying** on Twitter/X. It i
 
 There is no compose-a-new-tweet flow and no thread generation or thread posting. If a doc, comment, or test mentions those, it is stale — delete it, do not restore the feature.
 
+**`desktop/` is a separate product: Kotodama for Windows** (Electron 45 + electron-vite + React 19), with its own `package.json`, tests and rules. It embeds the user's own x.com session instead of injecting into the page, and its UI follows `design/prototype/` (spec: `design/prototype/SCREENS.md`), not the extension's design system. Everything below is about the extension; for the desktop app read [desktop/README.md](desktop/README.md) and run its commands from `desktop/`. The root ESLint and Vitest configs ignore `desktop/` and `design/`.
+
 ## Commands
 
 | Command | What it does |
