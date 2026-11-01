@@ -70,6 +70,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
+    // desktop/ is a separate app with its own package.json and tests.
+    exclude: ['**/node_modules/**', 'desktop/**'],
     restoreMocks: true,
   },
 });

@@ -1,0 +1,128 @@
+/* Onboarding, from design/prototype/onboarding.html. One sheet: step bar
+   (56px) on top, footer (85px) pinned at the bottom, each step's body
+   scrolling between them. Everything sits in a 560px column. Scoped under .ob
+   because page CSS is global once bundled. */
+
+.ob{flex:1}
+.ob .ob-bar{flex-shrink:0;display:flex;align-items:center;gap:16px;width:560px;height:56px;margin:0 auto;padding-top:36px}
+.ob .steps{flex:1;display:flex;gap:4px}
+.ob .steps span{flex:1;height:4px;border-radius:2px;background:var(--wash-2)}
+.win[data-state="welcome"] .ob .steps span:nth-child(-n+1),
+.win[data-state="x"] .ob .steps span:nth-child(-n+2),
+.win[data-state="x-done"] .ob .steps span:nth-child(-n+2),
+.win[data-state="ai"] .ob .steps span:nth-child(-n+3),
+.win[data-state="voice"] .ob .steps span:nth-child(-n+4),
+.win[data-state="sources"] .ob .steps span:nth-child(-n+5),
+.win[data-state="done"] .ob .steps span{background:var(--ink)}
+.ob .sn{font-size:12px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ob .step{flex:1;min-height:0;display:flex;flex-direction:column}
+.ob .ob-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:40px 0 24px;overflow-y:auto;scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.ob .ob-col{flex-shrink:0;width:560px;margin:0 auto}
+.ob .ob-col.mid{margin:auto}
+.ob .h1:focus{outline:0}
+.ob .ob-f{flex-shrink:0;display:flex;align-items:center;gap:12px;width:560px;margin:0 auto;padding:16px 0 28px;border-top:1px solid var(--rule)}
+.ob .ob-f .back{margin-left:-8px;padding:0 14px 0 8px}
+.ob .fmeta{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:var(--ink-3)}
+.ob .fmeta.err{overflow:visible;white-space:normal;line-height:1.4;text-align:right;color:var(--danger)}
+.ob .okline,.ob .errline{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:20px;color:var(--leaf)}
+.ob .errline{align-items:flex-start;color:var(--danger)}
+.ob .okline svg.i,.ob .errline svg.i{width:15px;height:15px}
+.ob .errline svg.i{margin-top:2px}
+.ob .errline .link{color:inherit;text-decoration-color:currentColor}
+.ob .fine{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.ob .fine svg.i{width:15px;height:15px;margin-top:2px}
+
+/* Welcome */
+.ob .hero{display:block;width:64px;height:64px;margin-left:-12px;color:var(--sakura)}
+.ob .prin{margin-top:28px}
+.ob .prin .row{gap:14px;padding:14px 0}
+.ob .ico{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.ob .ico svg.i{width:18px;height:18px}
+.ob .prin .row .rt span{color:var(--ink-2)}
+
+/* Sign in to X: X's own sign-in page in the 'login' native view, framed. The view is
+   square; 4px inside a 12px radius keeps its corners inside the ring. The height fills
+   what the window leaves (100vh minus the chrome, step bar, heading and footer). */
+.ob .xs{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;margin-top:24px}
+.ob .xnote{display:flex;align-items:center;gap:8px;height:20px;margin-bottom:8px;font-size:12px;color:var(--ink-3)}
+.ob .xlogin{height:clamp(300px,calc(100vh - 360px),480px);padding:4px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--rule-2)}
+.ob .xl-slot{height:100%;overflow:hidden;border-radius:8px;background:#fff}
+.ob .xwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--ink-3)}
+.ob .tips{padding-top:28px}
+.ob .tip{display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.ob .tip+.tip{margin-top:20px}
+.ob .tip svg.i{margin-top:2px;color:var(--ink-3)}
+.ob .tip b{display:block;margin-bottom:2px;font-weight:600;color:var(--ink)}
+
+/* Signed in */
+.ob .who{display:flex;align-items:center;gap:14px;margin-top:24px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.ob .who-t{flex:1;min-width:0}
+.ob .who-n{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:15px;line-height:22px}
+.ob .who-n b{overflow:hidden;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+.ob .who-n span{font-size:14px;color:var(--ink-3);white-space:nowrap}
+.ob .who .okline{margin-top:2px}
+.ob .perm li{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14px;line-height:20px;color:var(--ink-2)}
+.ob .perm svg.i{color:var(--ink-3)}
+
+/* AI */
+.ob .prov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.ob .prov svg.pi{display:block;width:18px;height:18px;margin-bottom:10px;color:var(--ink-3)}
+.ob .prov b{display:block;font-size:14px;font-weight:600;line-height:20px}
+.ob .pm{display:block;margin-top:2px;font-size:13px;color:var(--ink-3)}
+.ob .keyrow{display:flex;gap:8px}
+.ob .keyrow .input{flex:1;min-width:0}
+.ob .keyrow .btn{height:38px}
+
+/* Voice */
+.ob .vopts{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.ob .vt{display:flex;align-items:center;gap:8px;min-height:20px;padding-right:28px}
+.ob .vt b{font-size:14px;font-weight:600;line-height:20px}
+.ob .chip.rec{height:20px;padding:0 6px}
+.ob .vd{display:block;margin-top:2px;padding-right:28px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.ob .choice.vtpl{padding:0;cursor:default}
+.ob .vhead{display:block;padding:14px 16px;cursor:pointer}
+.ob .tpls{display:flex;flex-direction:column;gap:2px;margin:0 16px;padding:6px 0 10px;border-top:1px solid var(--rule)}
+.ob .tpl{display:flex;align-items:center;gap:12px;height:36px;margin:0 -10px;padding:0 10px;border-radius:8px;font-size:13px;cursor:pointer;transition:background-color var(--t)}
+.ob .tpl b{flex-shrink:0;width:120px;font-weight:600}
+.ob .tpl q{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-2)}
+.ob .tpl svg.i{opacity:0}
+.ob .tpl:has(input:checked){background:var(--wash)}
+.ob .tpl:has(input:checked) svg.i{opacity:1}
+.ob .tpl:has(input:focus-visible){outline:2px solid var(--sakura);outline-offset:-2px}
+/* The template card holds its own radios, so it is "selected" only when its main radio is */
+.ob .choice.vtpl:has(.tpls input:focus-visible){outline:0}
+.ob .choice.vtpl:not(:has(.vmain:checked)){box-shadow:inset 0 0 0 1px var(--rule-2)}
+.ob .choice.vtpl:not(:has(.vmain:checked)) .tick{opacity:0}
+.ob .choice.vtpl:not(:has(.vmain:checked)) .tpls{display:none}
+
+/* Sources */
+.ob .src{margin-top:16px}
+.ob .src .row{align-items:flex-start;gap:14px;padding:12px 0}
+.ob .src .row>svg.i{width:18px;height:18px;margin-top:1px;color:var(--ink-3)}
+.ob .src .rt .chips{margin-top:8px}
+.ob .src .rt .chip{display:inline-flex;margin-top:0;font-size:12px;line-height:normal;color:var(--ink-2)}
+.ob .src .row[data-off] .rt .chips{opacity:.55}
+.ob .listadd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:6px;margin-top:8px}
+.ob .listadd .input{height:32px;padding:0 10px;font-size:13px}
+.ob .listadd .ib{height:32px}
+.ob .listadd .hint{grid-column:1/-1;margin-top:0}
+.ob .topics{margin-top:24px}
+.ob .topics .lbl span{margin-left:8px;font-weight:400;color:var(--ink-3)}
+
+/* Done */
+.ob .sum{margin-top:24px}
+.ob .sum .row{gap:14px;padding:12px 0}
+.ob .sum .row>svg.i{width:18px;height:18px;color:var(--leaf)}
+.ob .sum .row>svg.i.todo{color:var(--amber)}
+.ob .sum .row .rt span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ob .keys{display:flex;align-items:center;gap:6px;height:44px;margin-top:24px;padding:0 14px;border-radius:12px;background:var(--wash);font-size:13px;color:var(--ink-2)}
+.ob .keys>svg.i{margin-right:4px;color:var(--ink-3)}
+.ob .keys b{margin-right:8px;font-weight:600;color:var(--ink)}
+.ob .keys .kbd{background:var(--paper)}
+.ob .kl{margin-right:12px}
+.ob .kl:last-child{margin-right:0}
+
+@media (hover:hover){
+  .ob .choice.vtpl:not(:has(.vmain:checked)):hover{box-shadow:inset 0 0 0 1px var(--rule-3)}
+  .ob .tpl:not(:has(input:checked)):hover{background:var(--wash)}
+}

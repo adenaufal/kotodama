@@ -1,0 +1,161 @@
+{
+  "data": {
+    "create_tweet": {
+      "tweet_results": {
+        "result": {
+          "rest_id": "2116454880506806280",
+          "cashtag_attachments": [],
+          "core": {
+            "user_results": {
+              "result": {
+                "__typename": "User",
+                "action_counts": {
+                  "favorites_count": 1204
+                },
+                "affiliates_highlighted_label": {},
+                "avatar": {
+                  "image_url": "https://pbs.twimg.com/profile_images/1690000000000000001/ade_normal.jpg"
+                },
+                "banner": {
+                  "image_url": "https://pbs.twimg.com/profile_banners/1690000000000000001/1761900000"
+                },
+                "core": {
+                  "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                  "name": "Ade",
+                  "screen_name": "adenaufal"
+                },
+                "follow_request_sent": false,
+                "has_graduated_access": true,
+                "id": "VXNlcjoxNjkwMDAwMDAwMDAwMDAwMDAx",
+                "is_blue_verified": false,
+                "location": {
+                  "location": "Jakarta"
+                },
+                "media_permissions": {
+                  "can_media_tag": true
+                },
+                "notifications_settings": {
+                  "notifications_enabled": false
+                },
+                "parody_commentary_fan_label": "None",
+                "pinned_items": {
+                  "tweet_ids_str": []
+                },
+                "possibly_sensitive": false,
+                "privacy": {
+                  "protected": false
+                },
+                "profile_bio": {
+                  "description": "",
+                  "entities": {
+                    "description": {
+                      "urls": []
+                    }
+                  }
+                },
+                "profile_description_language": "en",
+                "profile_image_shape": "Circle",
+                "profile_metadata": {
+                  "profile_interstitial_type": ""
+                },
+                "profile_translation": {
+                  "translator_type": "none"
+                },
+                "relationship_counts": {
+                  "followers": 2300,
+                  "following": 410
+                },
+                "relationship_perspectives": {
+                  "blocked_by": false,
+                  "blocking": false,
+                  "followed_by": false,
+                  "following": false,
+                  "live_following": false,
+                  "muting": false
+                },
+                "rest_id": "1690000000000000001",
+                "super_follow_eligible": false,
+                "super_followed_by": false,
+                "super_following": false,
+                "tweet_counts": {
+                  "media_tweets": 83,
+                  "tweets": 3418
+                },
+                "verification": {
+                  "verified": false
+                },
+                "website": {
+                  "url": ""
+                }
+              }
+            }
+          },
+          "content_disclosure": {
+            "ai_generated_disclosure": {
+              "ai_generated_detection_source": "None",
+              "can_edit": false,
+              "has_ai_generated_media": false
+            }
+          },
+          "unmention_data": {},
+          "edit_control": {
+            "edit_tweet_ids": [
+              "2116454880506806280"
+            ],
+            "editable_until_msecs": "1793440740000",
+            "is_edit_eligible": true,
+            "edits_remaining": "5"
+          },
+          "is_translatable": false,
+          "views": {
+            "state": "Enabled"
+          },
+          "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+          "grok_analysis_button": true,
+          "legacy": {
+            "bookmark_count": 0,
+            "bookmarked": false,
+            "created_at": "Sat Oct 31 08:59:00 +0000 2026",
+            "conversation_id_str": "2116442045936566277",
+            "display_text_range": [
+              12,
+              84
+            ],
+            "entities": {
+              "hashtags": [],
+              "symbols": [],
+              "timestamps": [],
+              "urls": [],
+              "user_mentions": [
+                {
+                  "id_str": "1500000000000000001",
+                  "name": "Rara Prameswari",
+                  "screen_name": "rarabuilds",
+                  "indices": [
+                    0,
+                    11
+                  ]
+                }
+              ]
+            },
+            "favorite_count": 0,
+            "favorited": false,
+            "full_text": "@rarabuilds Agreed. The last post is usually the least informative part of a thread.",
+            "in_reply_to_screen_name": "rarabuilds",
+            "in_reply_to_status_id_str": "2116452112266166277",
+            "in_reply_to_user_id_str": "1500000000000000001",
+            "is_quote_status": false,
+            "lang": "en",
+            "quote_count": 0,
+            "reply_count": 0,
+            "retweet_count": 0,
+            "retweeted": false,
+            "user_id_str": "1690000000000000001",
+            "id_str": "2116454880506806280"
+          },
+          "unmention_info": {}
+        }
+      }
+    }
+  }
+}

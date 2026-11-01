@@ -1,0 +1,1415 @@
+{
+  "data": {
+    "threaded_conversation_with_injections_v2": {
+      "instructions": [
+        {
+          "type": "TimelineAddEntries",
+          "entries": [
+            {
+              "entryId": "tweet-2116442045936566277",
+              "sortIndex": "2116442045936566277",
+              "content": {
+                "entryType": "TimelineTimelineItem",
+                "__typename": "TimelineTimelineItem",
+                "itemContent": {
+                  "itemType": "TimelineTweet",
+                  "__typename": "TimelineTweet",
+                  "tweet_results": {
+                    "result": {
+                      "__typename": "Tweet",
+                      "rest_id": "2116442045936566277",
+                      "cashtag_attachments": [],
+                      "core": {
+                        "user_results": {
+                          "result": {
+                            "__typename": "User",
+                            "action_counts": {
+                              "favorites_count": 1204
+                            },
+                            "affiliates_highlighted_label": {},
+                            "avatar": {
+                              "image_url": "https://pbs.twimg.com/profile_images/1500000000000000001/rara_normal.jpg"
+                            },
+                            "banner": {
+                              "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000001/1761900000"
+                            },
+                            "core": {
+                              "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                              "name": "Rara Prameswari",
+                              "screen_name": "rarabuilds"
+                            },
+                            "follow_request_sent": false,
+                            "has_graduated_access": true,
+                            "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAx",
+                            "is_blue_verified": false,
+                            "location": {
+                              "location": "Jakarta"
+                            },
+                            "media_permissions": {
+                              "can_media_tag": true
+                            },
+                            "notifications_settings": {
+                              "notifications_enabled": false
+                            },
+                            "parody_commentary_fan_label": "None",
+                            "pinned_items": {
+                              "tweet_ids_str": []
+                            },
+                            "possibly_sensitive": false,
+                            "privacy": {
+                              "protected": false
+                            },
+                            "profile_bio": {
+                              "description": "",
+                              "entities": {
+                                "description": {
+                                  "urls": []
+                                }
+                              }
+                            },
+                            "profile_description_language": "en",
+                            "profile_image_shape": "Circle",
+                            "profile_metadata": {
+                              "profile_interstitial_type": ""
+                            },
+                            "profile_translation": {
+                              "translator_type": "none"
+                            },
+                            "relationship_counts": {
+                              "followers": 8400,
+                              "following": 410
+                            },
+                            "relationship_perspectives": {
+                              "blocked_by": false,
+                              "blocking": false,
+                              "followed_by": true,
+                              "following": true,
+                              "live_following": false,
+                              "muting": false
+                            },
+                            "rest_id": "1500000000000000001",
+                            "super_follow_eligible": false,
+                            "super_followed_by": false,
+                            "super_following": false,
+                            "tweet_counts": {
+                              "media_tweets": 83,
+                              "tweets": 3418
+                            },
+                            "verification": {
+                              "verified": false
+                            },
+                            "website": {
+                              "url": ""
+                            }
+                          }
+                        }
+                      },
+                      "content_disclosure": {
+                        "ai_generated_disclosure": {
+                          "ai_generated_detection_source": "None",
+                          "can_edit": false,
+                          "has_ai_generated_media": false
+                        }
+                      },
+                      "unmention_data": {},
+                      "edit_control": {
+                        "edit_tweet_ids": [
+                          "2116442045936566277"
+                        ],
+                        "editable_until_msecs": "1793437680000",
+                        "is_edit_eligible": true,
+                        "edits_remaining": "5"
+                      },
+                      "is_translatable": false,
+                      "views": {
+                        "count": "6100",
+                        "state": "EnabledWithCount"
+                      },
+                      "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                      "grok_analysis_button": true,
+                      "legacy": {
+                        "bookmark_count": 0,
+                        "bookmarked": false,
+                        "created_at": "Sat Oct 31 08:08:00 +0000 2026",
+                        "conversation_id_str": "2116442045936566277",
+                        "display_text_range": [
+                          0,
+                          122
+                        ],
+                        "entities": {
+                          "hashtags": [],
+                          "symbols": [],
+                          "timestamps": [],
+                          "urls": [],
+                          "user_mentions": []
+                        },
+                        "favorite_count": 140,
+                        "favorited": false,
+                        "full_text": "Spent the weekend running six AI reply tools on my own timeline. Same posts, six sets of drafts, one pattern. Notes below.",
+                        "is_quote_status": false,
+                        "lang": "en",
+                        "quote_count": 1,
+                        "reply_count": 9,
+                        "retweet_count": 6,
+                        "retweeted": false,
+                        "user_id_str": "1500000000000000001",
+                        "id_str": "2116442045936566277"
+                      }
+                    }
+                  },
+                  "tweetDisplayType": "Tweet"
+                },
+                "clientEventInfo": {
+                  "component": "for_you_home",
+                  "element": "tweet",
+                  "details": {
+                    "timelinesDetails": {
+                      "injectionType": "RankedOrganicTweet",
+                      "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "tweet-2116447330759606277",
+              "sortIndex": "2116447330759606277",
+              "content": {
+                "entryType": "TimelineTimelineItem",
+                "__typename": "TimelineTimelineItem",
+                "itemContent": {
+                  "itemType": "TimelineTweet",
+                  "__typename": "TimelineTweet",
+                  "tweet_results": {
+                    "result": {
+                      "__typename": "Tweet",
+                      "rest_id": "2116447330759606277",
+                      "cashtag_attachments": [],
+                      "core": {
+                        "user_results": {
+                          "result": {
+                            "__typename": "User",
+                            "action_counts": {
+                              "favorites_count": 1204
+                            },
+                            "affiliates_highlighted_label": {},
+                            "avatar": {
+                              "image_url": "https://pbs.twimg.com/profile_images/1500000000000000006/bima_normal.jpg"
+                            },
+                            "banner": {
+                              "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000006/1761900000"
+                            },
+                            "core": {
+                              "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                              "name": "Bima Wicaksana",
+                              "screen_name": "bimawks"
+                            },
+                            "follow_request_sent": false,
+                            "has_graduated_access": true,
+                            "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDA2",
+                            "is_blue_verified": false,
+                            "location": {
+                              "location": "Jakarta"
+                            },
+                            "media_permissions": {
+                              "can_media_tag": true
+                            },
+                            "notifications_settings": {
+                              "notifications_enabled": false
+                            },
+                            "parody_commentary_fan_label": "None",
+                            "pinned_items": {
+                              "tweet_ids_str": []
+                            },
+                            "possibly_sensitive": false,
+                            "privacy": {
+                              "protected": false
+                            },
+                            "profile_bio": {
+                              "description": "",
+                              "entities": {
+                                "description": {
+                                  "urls": []
+                                }
+                              }
+                            },
+                            "profile_description_language": "en",
+                            "profile_image_shape": "Circle",
+                            "profile_metadata": {
+                              "profile_interstitial_type": ""
+                            },
+                            "profile_translation": {
+                              "translator_type": "none"
+                            },
+                            "relationship_counts": {
+                              "followers": 4100,
+                              "following": 410
+                            },
+                            "relationship_perspectives": {
+                              "blocked_by": false,
+                              "blocking": false,
+                              "followed_by": false,
+                              "following": true,
+                              "live_following": false,
+                              "muting": false
+                            },
+                            "rest_id": "1500000000000000006",
+                            "super_follow_eligible": false,
+                            "super_followed_by": false,
+                            "super_following": false,
+                            "tweet_counts": {
+                              "media_tweets": 83,
+                              "tweets": 3418
+                            },
+                            "verification": {
+                              "verified": false
+                            },
+                            "website": {
+                              "url": ""
+                            }
+                          }
+                        }
+                      },
+                      "content_disclosure": {
+                        "ai_generated_disclosure": {
+                          "ai_generated_detection_source": "None",
+                          "can_edit": false,
+                          "has_ai_generated_media": false
+                        }
+                      },
+                      "unmention_data": {},
+                      "edit_control": {
+                        "edit_tweet_ids": [
+                          "2116447330759606277"
+                        ],
+                        "editable_until_msecs": "1793438940000",
+                        "is_edit_eligible": true,
+                        "edits_remaining": "5"
+                      },
+                      "is_translatable": false,
+                      "views": {
+                        "count": "900",
+                        "state": "EnabledWithCount"
+                      },
+                      "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                      "grok_analysis_button": true,
+                      "legacy": {
+                        "bookmark_count": 0,
+                        "bookmarked": false,
+                        "created_at": "Sat Oct 31 08:29:00 +0000 2026",
+                        "conversation_id_str": "2116442045936566277",
+                        "display_text_range": [
+                          12,
+                          111
+                        ],
+                        "entities": {
+                          "hashtags": [],
+                          "symbols": [],
+                          "timestamps": [],
+                          "urls": [],
+                          "user_mentions": [
+                            {
+                              "id_str": "1500000000000000001",
+                              "name": "Rara Prameswari",
+                              "screen_name": "rarabuilds",
+                              "indices": [
+                                0,
+                                11
+                              ]
+                            }
+                          ]
+                        },
+                        "favorite_count": 12,
+                        "favorited": false,
+                        "full_text": "@rarabuilds Curious which one handled threads. Mine kept answering the last post as if the rest never happened.",
+                        "in_reply_to_screen_name": "rarabuilds",
+                        "in_reply_to_status_id_str": "2116442045936566277",
+                        "in_reply_to_user_id_str": "1500000000000000001",
+                        "is_quote_status": false,
+                        "lang": "en",
+                        "quote_count": 0,
+                        "reply_count": 1,
+                        "retweet_count": 0,
+                        "retweeted": false,
+                        "user_id_str": "1500000000000000006",
+                        "id_str": "2116447330759606277"
+                      }
+                    }
+                  },
+                  "tweetDisplayType": "Tweet"
+                },
+                "clientEventInfo": {
+                  "component": "for_you_home",
+                  "element": "tweet",
+                  "details": {
+                    "timelinesDetails": {
+                      "injectionType": "RankedOrganicTweet",
+                      "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "tweet-2116452112266166277",
+              "sortIndex": "2116452112266166277",
+              "content": {
+                "entryType": "TimelineTimelineItem",
+                "__typename": "TimelineTimelineItem",
+                "itemContent": {
+                  "itemType": "TimelineTweet",
+                  "__typename": "TimelineTweet",
+                  "tweet_results": {
+                    "result": {
+                      "__typename": "Tweet",
+                      "rest_id": "2116452112266166277",
+                      "cashtag_attachments": [],
+                      "core": {
+                        "user_results": {
+                          "result": {
+                            "__typename": "User",
+                            "action_counts": {
+                              "favorites_count": 1204
+                            },
+                            "affiliates_highlighted_label": {},
+                            "avatar": {
+                              "image_url": "https://pbs.twimg.com/profile_images/1500000000000000001/rara_normal.jpg"
+                            },
+                            "banner": {
+                              "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000001/1761900000"
+                            },
+                            "core": {
+                              "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                              "name": "Rara Prameswari",
+                              "screen_name": "rarabuilds"
+                            },
+                            "follow_request_sent": false,
+                            "has_graduated_access": true,
+                            "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAx",
+                            "is_blue_verified": false,
+                            "location": {
+                              "location": "Jakarta"
+                            },
+                            "media_permissions": {
+                              "can_media_tag": true
+                            },
+                            "notifications_settings": {
+                              "notifications_enabled": false
+                            },
+                            "parody_commentary_fan_label": "None",
+                            "pinned_items": {
+                              "tweet_ids_str": []
+                            },
+                            "possibly_sensitive": false,
+                            "privacy": {
+                              "protected": false
+                            },
+                            "profile_bio": {
+                              "description": "",
+                              "entities": {
+                                "description": {
+                                  "urls": []
+                                }
+                              }
+                            },
+                            "profile_description_language": "en",
+                            "profile_image_shape": "Circle",
+                            "profile_metadata": {
+                              "profile_interstitial_type": ""
+                            },
+                            "profile_translation": {
+                              "translator_type": "none"
+                            },
+                            "relationship_counts": {
+                              "followers": 8400,
+                              "following": 410
+                            },
+                            "relationship_perspectives": {
+                              "blocked_by": false,
+                              "blocking": false,
+                              "followed_by": true,
+                              "following": true,
+                              "live_following": false,
+                              "muting": false
+                            },
+                            "rest_id": "1500000000000000001",
+                            "super_follow_eligible": false,
+                            "super_followed_by": false,
+                            "super_following": false,
+                            "tweet_counts": {
+                              "media_tweets": 83,
+                              "tweets": 3418
+                            },
+                            "verification": {
+                              "verified": false
+                            },
+                            "website": {
+                              "url": ""
+                            }
+                          }
+                        }
+                      },
+                      "content_disclosure": {
+                        "ai_generated_disclosure": {
+                          "ai_generated_detection_source": "None",
+                          "can_edit": false,
+                          "has_ai_generated_media": false
+                        }
+                      },
+                      "unmention_data": {},
+                      "edit_control": {
+                        "edit_tweet_ids": [
+                          "2116452112266166277"
+                        ],
+                        "editable_until_msecs": "1793440080000",
+                        "is_edit_eligible": true,
+                        "edits_remaining": "5"
+                      },
+                      "is_translatable": false,
+                      "views": {
+                        "count": "12034",
+                        "state": "EnabledWithCount"
+                      },
+                      "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                      "grok_analysis_button": true,
+                      "legacy": {
+                        "bookmark_count": 25,
+                        "bookmarked": false,
+                        "created_at": "Sat Oct 31 08:48:00 +0000 2026",
+                        "conversation_id_str": "2116442045936566277",
+                        "display_text_range": [
+                          9,
+                          113
+                        ],
+                        "entities": {
+                          "hashtags": [],
+                          "symbols": [],
+                          "timestamps": [],
+                          "urls": [],
+                          "user_mentions": [
+                            {
+                              "id_str": "1500000000000000006",
+                              "name": "Bima Wicaksana",
+                              "screen_name": "bimawks",
+                              "indices": [
+                                0,
+                                8
+                              ]
+                            }
+                          ],
+                          "media": [
+                            {
+                              "display_url": "pic.x.com/FoCaLpIc01",
+                              "expanded_url": "https://x.com/rarabuilds/status/2116452112266166277/photo/1",
+                              "id_str": "2116455132165046279",
+                              "indices": [
+                                114,
+                                137
+                              ],
+                              "media_key": "3_2116452112266166277",
+                              "media_url_https": "https://pbs.twimg.com/media/GzRaRaFocal01.jpg",
+                              "type": "photo",
+                              "url": "https://t.co/FoCaLpIc01",
+                              "ext_alt_text": "Screenshot: a detailed seven-post thread, answered with a generic reply four seconds later",
+                              "ext_media_availability": {
+                                "status": "Available"
+                              },
+                              "features": {
+                                "large": {
+                                  "faces": []
+                                },
+                                "medium": {
+                                  "faces": []
+                                },
+                                "small": {
+                                  "faces": []
+                                },
+                                "orig": {
+                                  "faces": []
+                                }
+                              },
+                              "sizes": {
+                                "large": {
+                                  "h": 675,
+                                  "w": 1200,
+                                  "resize": "fit"
+                                },
+                                "medium": {
+                                  "h": 675,
+                                  "w": 1200,
+                                  "resize": "fit"
+                                },
+                                "small": {
+                                  "h": 383,
+                                  "w": 680,
+                                  "resize": "fit"
+                                },
+                                "thumb": {
+                                  "h": 150,
+                                  "w": 150,
+                                  "resize": "crop"
+                                }
+                              },
+                              "original_info": {
+                                "height": 675,
+                                "width": 1200,
+                                "focus_rects": []
+                              },
+                              "allow_download_status": {
+                                "allow_download": true
+                              },
+                              "media_results": {
+                                "result": {
+                                  "media_key": "3_2116452112266166277"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "extended_entities": {
+                          "media": [
+                            {
+                              "display_url": "pic.x.com/FoCaLpIc01",
+                              "expanded_url": "https://x.com/rarabuilds/status/2116452112266166277/photo/1",
+                              "id_str": "2116455132165046279",
+                              "indices": [
+                                114,
+                                137
+                              ],
+                              "media_key": "3_2116452112266166277",
+                              "media_url_https": "https://pbs.twimg.com/media/GzRaRaFocal01.jpg",
+                              "type": "photo",
+                              "url": "https://t.co/FoCaLpIc01",
+                              "ext_alt_text": "Screenshot: a detailed seven-post thread, answered with a generic reply four seconds later",
+                              "ext_media_availability": {
+                                "status": "Available"
+                              },
+                              "features": {
+                                "large": {
+                                  "faces": []
+                                },
+                                "medium": {
+                                  "faces": []
+                                },
+                                "small": {
+                                  "faces": []
+                                },
+                                "orig": {
+                                  "faces": []
+                                }
+                              },
+                              "sizes": {
+                                "large": {
+                                  "h": 675,
+                                  "w": 1200,
+                                  "resize": "fit"
+                                },
+                                "medium": {
+                                  "h": 675,
+                                  "w": 1200,
+                                  "resize": "fit"
+                                },
+                                "small": {
+                                  "h": 383,
+                                  "w": 680,
+                                  "resize": "fit"
+                                },
+                                "thumb": {
+                                  "h": 150,
+                                  "w": 150,
+                                  "resize": "crop"
+                                }
+                              },
+                              "original_info": {
+                                "height": 675,
+                                "width": 1200,
+                                "focus_rects": []
+                              },
+                              "allow_download_status": {
+                                "allow_download": true
+                              },
+                              "media_results": {
+                                "result": {
+                                  "media_key": "3_2116452112266166277"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "favorite_count": 310,
+                        "favorited": false,
+                        "full_text": "@bimawks None of them, really. They read the post, not the conversation. Here's what that looks like in the wild. https://t.co/FoCaLpIc01",
+                        "in_reply_to_screen_name": "bimawks",
+                        "in_reply_to_status_id_str": "2116447330759606277",
+                        "in_reply_to_user_id_str": "1500000000000000006",
+                        "is_quote_status": false,
+                        "lang": "en",
+                        "quote_count": 7,
+                        "reply_count": 18,
+                        "retweet_count": 42,
+                        "retweeted": false,
+                        "user_id_str": "1500000000000000001",
+                        "id_str": "2116452112266166277"
+                      }
+                    }
+                  },
+                  "tweetDisplayType": "Tweet"
+                },
+                "clientEventInfo": {
+                  "component": "for_you_home",
+                  "element": "tweet",
+                  "details": {
+                    "timelinesDetails": {
+                      "injectionType": "RankedOrganicTweet",
+                      "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "conversationthread-2116452363924406277",
+              "sortIndex": "2116452363924406277",
+              "content": {
+                "entryType": "TimelineTimelineModule",
+                "__typename": "TimelineTimelineModule",
+                "items": [
+                  {
+                    "entryId": "conversationthread-2116452363924406277-tweet-2116452363924406277",
+                    "item": {
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "__typename": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "2116452363924406277",
+                            "cashtag_attachments": [],
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "action_counts": {
+                                    "favorites_count": 1204
+                                  },
+                                  "affiliates_highlighted_label": {},
+                                  "avatar": {
+                                    "image_url": "https://pbs.twimg.com/profile_images/1500000000000000001/rara_normal.jpg"
+                                  },
+                                  "banner": {
+                                    "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000001/1761900000"
+                                  },
+                                  "core": {
+                                    "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                                    "name": "Rara Prameswari",
+                                    "screen_name": "rarabuilds"
+                                  },
+                                  "follow_request_sent": false,
+                                  "has_graduated_access": true,
+                                  "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAx",
+                                  "is_blue_verified": false,
+                                  "location": {
+                                    "location": "Jakarta"
+                                  },
+                                  "media_permissions": {
+                                    "can_media_tag": true
+                                  },
+                                  "notifications_settings": {
+                                    "notifications_enabled": false
+                                  },
+                                  "parody_commentary_fan_label": "None",
+                                  "pinned_items": {
+                                    "tweet_ids_str": []
+                                  },
+                                  "possibly_sensitive": false,
+                                  "privacy": {
+                                    "protected": false
+                                  },
+                                  "profile_bio": {
+                                    "description": "",
+                                    "entities": {
+                                      "description": {
+                                        "urls": []
+                                      }
+                                    }
+                                  },
+                                  "profile_description_language": "en",
+                                  "profile_image_shape": "Circle",
+                                  "profile_metadata": {
+                                    "profile_interstitial_type": ""
+                                  },
+                                  "profile_translation": {
+                                    "translator_type": "none"
+                                  },
+                                  "relationship_counts": {
+                                    "followers": 8400,
+                                    "following": 410
+                                  },
+                                  "relationship_perspectives": {
+                                    "blocked_by": false,
+                                    "blocking": false,
+                                    "followed_by": true,
+                                    "following": true,
+                                    "live_following": false,
+                                    "muting": false
+                                  },
+                                  "rest_id": "1500000000000000001",
+                                  "super_follow_eligible": false,
+                                  "super_followed_by": false,
+                                  "super_following": false,
+                                  "tweet_counts": {
+                                    "media_tweets": 83,
+                                    "tweets": 3418
+                                  },
+                                  "verification": {
+                                    "verified": false
+                                  },
+                                  "website": {
+                                    "url": ""
+                                  }
+                                }
+                              }
+                            },
+                            "content_disclosure": {
+                              "ai_generated_disclosure": {
+                                "ai_generated_detection_source": "None",
+                                "can_edit": false,
+                                "has_ai_generated_media": false
+                              }
+                            },
+                            "unmention_data": {},
+                            "edit_control": {
+                              "edit_tweet_ids": [
+                                "2116452363924406277"
+                              ],
+                              "editable_until_msecs": "1793440140000",
+                              "is_edit_eligible": true,
+                              "edits_remaining": "5"
+                            },
+                            "is_translatable": false,
+                            "views": {
+                              "count": "4000",
+                              "state": "EnabledWithCount"
+                            },
+                            "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                            "grok_analysis_button": true,
+                            "legacy": {
+                              "bookmark_count": 0,
+                              "bookmarked": false,
+                              "created_at": "Sat Oct 31 08:49:00 +0000 2026",
+                              "conversation_id_str": "2116442045936566277",
+                              "display_text_range": [
+                                0,
+                                60
+                              ],
+                              "entities": {
+                                "hashtags": [],
+                                "symbols": [],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": []
+                              },
+                              "favorite_count": 64,
+                              "favorited": false,
+                              "full_text": "What worked for us: read the whole thread first, then draft.",
+                              "in_reply_to_screen_name": "rarabuilds",
+                              "in_reply_to_status_id_str": "2116452112266166277",
+                              "in_reply_to_user_id_str": "1500000000000000001",
+                              "is_quote_status": false,
+                              "lang": "en",
+                              "quote_count": 0,
+                              "reply_count": 1,
+                              "retweet_count": 3,
+                              "retweeted": false,
+                              "user_id_str": "1500000000000000001",
+                              "id_str": "2116452363924406277"
+                            }
+                          }
+                        },
+                        "tweetDisplayType": "Tweet"
+                      },
+                      "clientEventInfo": {
+                        "component": "for_you_home",
+                        "element": "tweet",
+                        "details": {
+                          "timelinesDetails": {
+                            "injectionType": "RankedOrganicTweet",
+                            "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "entryId": "conversationthread-2116452363924406277-tweet-2116452615582646277",
+                    "item": {
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "__typename": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "2116452615582646277",
+                            "cashtag_attachments": [],
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "action_counts": {
+                                    "favorites_count": 1204
+                                  },
+                                  "affiliates_highlighted_label": {},
+                                  "avatar": {
+                                    "image_url": "https://pbs.twimg.com/profile_images/1500000000000000001/rara_normal.jpg"
+                                  },
+                                  "banner": {
+                                    "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000001/1761900000"
+                                  },
+                                  "core": {
+                                    "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                                    "name": "Rara Prameswari",
+                                    "screen_name": "rarabuilds"
+                                  },
+                                  "follow_request_sent": false,
+                                  "has_graduated_access": true,
+                                  "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAx",
+                                  "is_blue_verified": false,
+                                  "location": {
+                                    "location": "Jakarta"
+                                  },
+                                  "media_permissions": {
+                                    "can_media_tag": true
+                                  },
+                                  "notifications_settings": {
+                                    "notifications_enabled": false
+                                  },
+                                  "parody_commentary_fan_label": "None",
+                                  "pinned_items": {
+                                    "tweet_ids_str": []
+                                  },
+                                  "possibly_sensitive": false,
+                                  "privacy": {
+                                    "protected": false
+                                  },
+                                  "profile_bio": {
+                                    "description": "",
+                                    "entities": {
+                                      "description": {
+                                        "urls": []
+                                      }
+                                    }
+                                  },
+                                  "profile_description_language": "en",
+                                  "profile_image_shape": "Circle",
+                                  "profile_metadata": {
+                                    "profile_interstitial_type": ""
+                                  },
+                                  "profile_translation": {
+                                    "translator_type": "none"
+                                  },
+                                  "relationship_counts": {
+                                    "followers": 8400,
+                                    "following": 410
+                                  },
+                                  "relationship_perspectives": {
+                                    "blocked_by": false,
+                                    "blocking": false,
+                                    "followed_by": true,
+                                    "following": true,
+                                    "live_following": false,
+                                    "muting": false
+                                  },
+                                  "rest_id": "1500000000000000001",
+                                  "super_follow_eligible": false,
+                                  "super_followed_by": false,
+                                  "super_following": false,
+                                  "tweet_counts": {
+                                    "media_tweets": 83,
+                                    "tweets": 3418
+                                  },
+                                  "verification": {
+                                    "verified": false
+                                  },
+                                  "website": {
+                                    "url": ""
+                                  }
+                                }
+                              }
+                            },
+                            "content_disclosure": {
+                              "ai_generated_disclosure": {
+                                "ai_generated_detection_source": "None",
+                                "can_edit": false,
+                                "has_ai_generated_media": false
+                              }
+                            },
+                            "unmention_data": {},
+                            "edit_control": {
+                              "edit_tweet_ids": [
+                                "2116452615582646277"
+                              ],
+                              "editable_until_msecs": "1793440200000",
+                              "is_edit_eligible": true,
+                              "edits_remaining": "5"
+                            },
+                            "is_translatable": false,
+                            "views": {
+                              "count": "3500",
+                              "state": "EnabledWithCount"
+                            },
+                            "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                            "grok_analysis_button": true,
+                            "legacy": {
+                              "bookmark_count": 0,
+                              "bookmarked": false,
+                              "created_at": "Sat Oct 31 08:50:00 +0000 2026",
+                              "conversation_id_str": "2116442045936566277",
+                              "display_text_range": [
+                                0,
+                                86
+                              ],
+                              "entities": {
+                                "hashtags": [],
+                                "symbols": [],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": []
+                              },
+                              "favorite_count": 51,
+                              "favorited": false,
+                              "full_text": "And show the reading before the draft. If the reading is wrong, the reply will be too.",
+                              "in_reply_to_screen_name": "rarabuilds",
+                              "in_reply_to_status_id_str": "2116452363924406277",
+                              "in_reply_to_user_id_str": "1500000000000000001",
+                              "is_quote_status": false,
+                              "lang": "en",
+                              "quote_count": 0,
+                              "reply_count": 0,
+                              "retweet_count": 2,
+                              "retweeted": false,
+                              "user_id_str": "1500000000000000001",
+                              "id_str": "2116452615582646277"
+                            }
+                          }
+                        },
+                        "tweetDisplayType": "Tweet"
+                      },
+                      "clientEventInfo": {
+                        "component": "for_you_home",
+                        "element": "tweet",
+                        "details": {
+                          "timelinesDetails": {
+                            "injectionType": "RankedOrganicTweet",
+                            "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "displayType": "VerticalConversation",
+                "clientEventInfo": {
+                  "component": "for_you_home",
+                  "element": "tweet",
+                  "details": {
+                    "timelinesDetails": {
+                      "injectionType": "RankedOrganicTweet",
+                      "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "conversationthread-2116452867240886277",
+              "sortIndex": "2116452867240886277",
+              "content": {
+                "entryType": "TimelineTimelineModule",
+                "__typename": "TimelineTimelineModule",
+                "items": [
+                  {
+                    "entryId": "conversationthread-2116452867240886277-tweet-2116452867240886277",
+                    "item": {
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "__typename": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "2116452867240886277",
+                            "cashtag_attachments": [],
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "action_counts": {
+                                    "favorites_count": 1204
+                                  },
+                                  "affiliates_highlighted_label": {},
+                                  "avatar": {
+                                    "image_url": "https://pbs.twimg.com/profile_images/1500000000000000003/nadia_normal.jpg"
+                                  },
+                                  "banner": {
+                                    "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000003/1761900000"
+                                  },
+                                  "core": {
+                                    "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                                    "name": "Nadia Putri",
+                                    "screen_name": "nadiaputri"
+                                  },
+                                  "follow_request_sent": false,
+                                  "has_graduated_access": true,
+                                  "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAz",
+                                  "is_blue_verified": true,
+                                  "location": {
+                                    "location": "Jakarta"
+                                  },
+                                  "media_permissions": {
+                                    "can_media_tag": true
+                                  },
+                                  "notifications_settings": {
+                                    "notifications_enabled": false
+                                  },
+                                  "parody_commentary_fan_label": "None",
+                                  "pinned_items": {
+                                    "tweet_ids_str": []
+                                  },
+                                  "possibly_sensitive": false,
+                                  "privacy": {
+                                    "protected": false
+                                  },
+                                  "profile_bio": {
+                                    "description": "",
+                                    "entities": {
+                                      "description": {
+                                        "urls": []
+                                      }
+                                    }
+                                  },
+                                  "profile_description_language": "en",
+                                  "profile_image_shape": "Circle",
+                                  "profile_metadata": {
+                                    "profile_interstitial_type": ""
+                                  },
+                                  "profile_translation": {
+                                    "translator_type": "none"
+                                  },
+                                  "relationship_counts": {
+                                    "followers": 52000,
+                                    "following": 410
+                                  },
+                                  "relationship_perspectives": {
+                                    "blocked_by": false,
+                                    "blocking": false,
+                                    "followed_by": false,
+                                    "following": true,
+                                    "live_following": false,
+                                    "muting": false
+                                  },
+                                  "rest_id": "1500000000000000003",
+                                  "super_follow_eligible": false,
+                                  "super_followed_by": false,
+                                  "super_following": false,
+                                  "tweet_counts": {
+                                    "media_tweets": 83,
+                                    "tweets": 3418
+                                  },
+                                  "verification": {
+                                    "verified": false
+                                  },
+                                  "website": {
+                                    "url": ""
+                                  }
+                                }
+                              }
+                            },
+                            "content_disclosure": {
+                              "ai_generated_disclosure": {
+                                "ai_generated_detection_source": "None",
+                                "can_edit": false,
+                                "has_ai_generated_media": false
+                              }
+                            },
+                            "unmention_data": {},
+                            "edit_control": {
+                              "edit_tweet_ids": [
+                                "2116452867240886277"
+                              ],
+                              "editable_until_msecs": "1793440260000",
+                              "is_edit_eligible": true,
+                              "edits_remaining": "5"
+                            },
+                            "is_translatable": false,
+                            "views": {
+                              "count": "5200",
+                              "state": "EnabledWithCount"
+                            },
+                            "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                            "grok_analysis_button": true,
+                            "legacy": {
+                              "bookmark_count": 0,
+                              "bookmarked": false,
+                              "created_at": "Sat Oct 31 08:51:00 +0000 2026",
+                              "conversation_id_str": "2116442045936566277",
+                              "display_text_range": [
+                                12,
+                                56
+                              ],
+                              "entities": {
+                                "hashtags": [],
+                                "symbols": [],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": [
+                                  {
+                                    "id_str": "1500000000000000001",
+                                    "name": "Rara Prameswari",
+                                    "screen_name": "rarabuilds",
+                                    "indices": [
+                                      0,
+                                      11
+                                    ]
+                                  }
+                                ]
+                              },
+                              "favorite_count": 88,
+                              "favorited": false,
+                              "full_text": "@rarabuilds This is the whole problem in one screenshot.",
+                              "in_reply_to_screen_name": "rarabuilds",
+                              "in_reply_to_status_id_str": "2116452112266166277",
+                              "in_reply_to_user_id_str": "1500000000000000001",
+                              "is_quote_status": false,
+                              "lang": "en",
+                              "quote_count": 0,
+                              "reply_count": 1,
+                              "retweet_count": 4,
+                              "retweeted": false,
+                              "user_id_str": "1500000000000000003",
+                              "id_str": "2116452867240886277"
+                            }
+                          }
+                        },
+                        "tweetDisplayType": "Tweet"
+                      },
+                      "clientEventInfo": {
+                        "component": "for_you_home",
+                        "element": "tweet",
+                        "details": {
+                          "timelinesDetails": {
+                            "injectionType": "RankedOrganicTweet",
+                            "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "entryId": "conversationthread-2116452867240886277-tweet-2116453118899126277",
+                    "item": {
+                      "itemContent": {
+                        "itemType": "TimelineTweet",
+                        "__typename": "TimelineTweet",
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "2116453118899126277",
+                            "cashtag_attachments": [],
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "action_counts": {
+                                    "favorites_count": 1204
+                                  },
+                                  "affiliates_highlighted_label": {},
+                                  "avatar": {
+                                    "image_url": "https://pbs.twimg.com/profile_images/1500000000000000001/rara_normal.jpg"
+                                  },
+                                  "banner": {
+                                    "image_url": "https://pbs.twimg.com/profile_banners/1500000000000000001/1761900000"
+                                  },
+                                  "core": {
+                                    "created_at": "Tue Mar 12 03:14:15 +0000 2019",
+                                    "name": "Rara Prameswari",
+                                    "screen_name": "rarabuilds"
+                                  },
+                                  "follow_request_sent": false,
+                                  "has_graduated_access": true,
+                                  "id": "VXNlcjoxNTAwMDAwMDAwMDAwMDAwMDAx",
+                                  "is_blue_verified": false,
+                                  "location": {
+                                    "location": "Jakarta"
+                                  },
+                                  "media_permissions": {
+                                    "can_media_tag": true
+                                  },
+                                  "notifications_settings": {
+                                    "notifications_enabled": false
+                                  },
+                                  "parody_commentary_fan_label": "None",
+                                  "pinned_items": {
+                                    "tweet_ids_str": []
+                                  },
+                                  "possibly_sensitive": false,
+                                  "privacy": {
+                                    "protected": false
+                                  },
+                                  "profile_bio": {
+                                    "description": "",
+                                    "entities": {
+                                      "description": {
+                                        "urls": []
+                                      }
+                                    }
+                                  },
+                                  "profile_description_language": "en",
+                                  "profile_image_shape": "Circle",
+                                  "profile_metadata": {
+                                    "profile_interstitial_type": ""
+                                  },
+                                  "profile_translation": {
+                                    "translator_type": "none"
+                                  },
+                                  "relationship_counts": {
+                                    "followers": 8400,
+                                    "following": 410
+                                  },
+                                  "relationship_perspectives": {
+                                    "blocked_by": false,
+                                    "blocking": false,
+                                    "followed_by": true,
+                                    "following": true,
+                                    "live_following": false,
+                                    "muting": false
+                                  },
+                                  "rest_id": "1500000000000000001",
+                                  "super_follow_eligible": false,
+                                  "super_followed_by": false,
+                                  "super_following": false,
+                                  "tweet_counts": {
+                                    "media_tweets": 83,
+                                    "tweets": 3418
+                                  },
+                                  "verification": {
+                                    "verified": false
+                                  },
+                                  "website": {
+                                    "url": ""
+                                  }
+                                }
+                              }
+                            },
+                            "content_disclosure": {
+                              "ai_generated_disclosure": {
+                                "ai_generated_detection_source": "None",
+                                "can_edit": false,
+                                "has_ai_generated_media": false
+                              }
+                            },
+                            "unmention_data": {},
+                            "edit_control": {
+                              "edit_tweet_ids": [
+                                "2116453118899126277"
+                              ],
+                              "editable_until_msecs": "1793440320000",
+                              "is_edit_eligible": true,
+                              "edits_remaining": "5"
+                            },
+                            "is_translatable": false,
+                            "views": {
+                              "count": "700",
+                              "state": "EnabledWithCount"
+                            },
+                            "source": "<a href=\"https://mobile.twitter.com\" rel=\"nofollow\">Twitter Web App</a>",
+                            "grok_analysis_button": true,
+                            "legacy": {
+                              "bookmark_count": 0,
+                              "bookmarked": false,
+                              "created_at": "Sat Oct 31 08:52:00 +0000 2026",
+                              "conversation_id_str": "2116442045936566277",
+                              "display_text_range": [
+                                12,
+                                24
+                              ],
+                              "entities": {
+                                "hashtags": [],
+                                "symbols": [],
+                                "timestamps": [],
+                                "urls": [],
+                                "user_mentions": [
+                                  {
+                                    "id_str": "1500000000000000003",
+                                    "name": "Nadia Putri",
+                                    "screen_name": "nadiaputri",
+                                    "indices": [
+                                      0,
+                                      11
+                                    ]
+                                  }
+                                ]
+                              },
+                              "favorite_count": 9,
+                              "favorited": false,
+                              "full_text": "@nadiaputri Ha, exactly.",
+                              "in_reply_to_screen_name": "nadiaputri",
+                              "in_reply_to_status_id_str": "2116452867240886277",
+                              "in_reply_to_user_id_str": "1500000000000000003",
+                              "is_quote_status": false,
+                              "lang": "en",
+                              "quote_count": 0,
+                              "reply_count": 0,
+                              "retweet_count": 0,
+                              "retweeted": false,
+                              "user_id_str": "1500000000000000001",
+                              "id_str": "2116453118899126277"
+                            }
+                          }
+                        },
+                        "tweetDisplayType": "Tweet"
+                      },
+                      "clientEventInfo": {
+                        "component": "for_you_home",
+                        "element": "tweet",
+                        "details": {
+                          "timelinesDetails": {
+                            "injectionType": "RankedOrganicTweet",
+                            "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "displayType": "VerticalConversation",
+                "clientEventInfo": {
+                  "component": "for_you_home",
+                  "element": "tweet",
+                  "details": {
+                    "timelinesDetails": {
+                      "injectionType": "RankedOrganicTweet",
+                      "controllerData": "DAACDAABDAABCgABAAAAAAAAAAAKAAkAAAAAAAAAAAAAAA=="
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "cursor-bottom-2116455132165046278",
+              "sortIndex": "2116455132165046278",
+              "content": {
+                "entryType": "TimelineTimelineCursor",
+                "__typename": "TimelineTimelineCursor",
+                "value": "Qm90dG9tOmN1cnNvci1ib3R0b20tMjExNjQ1NTEzMjE2NTA0NjI3OA==",
+                "cursorType": "Bottom"
+              }
+            }
+          ]
+        },
+        {
+          "type": "TimelineTerminateTimeline",
+          "direction": "Top"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+/* Desk page CSS, from design/prototype/desk.html. The palette and account
+   rules live in styles/shell.css; the prototype's drawn X composer is gone
+   because the Insert sheet shows X's real reply box (XSlot). */
+
+.sheet.q{width:360px;flex-shrink:0}
+.sheet.cv{flex:1}
+.sheet.cv .kbds{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--ink-3)}
+.sheet.cv .kbds .kbd+span{margin-right:8px}
+.sheet.cv .banners{display:flex;flex-direction:column;gap:8px;flex-shrink:0;padding:14px 0 2px}
+.sheet.cv .banners>*{width:832px;margin:0 auto}
+
+.sheet.cv .flip .spin{width:12px;height:12px;margin-right:6px;color:var(--sakura)}
+.sheet.cv .draft.hint{display:flex;gap:10px;align-items:flex-start;background:none;border:1px dashed var(--rule-2);color:var(--ink-2);font-size:14px;line-height:1.5}
+.sheet.cv .draft.hint svg.i{margin-top:2px;color:var(--ink-3)}
+.sheet.cv .draft .skl{display:flex;flex-direction:column;gap:10px;padding:4px 0 2px}
+.sheet.cv .draft .skl .sk{height:11px}
+
+/* Rules popover */
+.rules{width:340px;padding:0}
+.pop-h{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 8px 0 16px;border-bottom:1px solid var(--rule)}
+.pop-h b{font-size:14px;font-weight:700}
+.pop-b{padding:14px 16px 16px}
+.pop-b .check{font-size:13px}
+.pop-b .check+.check{margin-top:9px}
+.pop-f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--rule);font-size:12px}
+
+/* Insert into X: X's own reply box, framed */
+.xsheet{width:660px}
+.xsheet .dlg-h .muted{font-size:13px}
+.xwrap{padding:18px 20px 20px;background:var(--wash)}
+.xwrap .xnote{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--ink-3)}
+.xframe{overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--rule-2);font-family:var(--font);color:#0F1419}
+.xsheet .dlg-f .left{display:flex;align-items:center;gap:8px}
+.xsheet .dlg-f .left svg.i{width:14px;height:14px}
+
+
+/* ---------- App additions (not in the prototype) ---------- */
+
+/* Narrower windows: the page column gives, the 232px margin stays. Other
+   screens' unscoped .src rules (Deck, onboarding) must not move the header. */
+.sheet.cv .read{width:min(832px,calc(100% - 48px));grid-template-columns:minmax(0,560px) 232px}
+.sheet.cv .banners>*,.sheet.cv .ask>*{width:min(832px,calc(100% - 48px))}
+.sheet.cv .sh .src{margin:0;padding:0}
+.sheet.cv .opening{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3)}
+.sheet.q .status svg.i.warn{color:var(--amber)}
+
+/* The thread column sizes to its content, so a resize observer sees it change. */
+.read .thread{align-self:start;min-width:0}
+.read .notes{align-self:start}
+.read .p-t,.read .q-t{white-space:pre-line;overflow-wrap:anywhere}
+.read .p-to{margin-top:1px;font-size:13px;color:var(--ink-3)}
+
+/* Earlier posts, unfolded, and the author's own follow-ups */
+.read .post.anc{margin-bottom:18px}
+.read .post.anc:focus{outline:0}
+.read .post.anc .p-t{font-size:15px}
+.read .earlier.later{margin-top:10px}
+.read .earlier.later .ln{bottom:-18px}
+
+/* Media: real images from pbs.twimg.com, X's grid */
+.read .media{display:grid;gap:4px;margin-top:12px}
+.read .media.n2,.read .media.n3,.read .media.n4{grid-template-columns:1fr 1fr;height:280px}
+.read .media.n3,.read .media.n4{grid-template-rows:1fr 1fr}
+.read .media.n3 .m:first-child{grid-row:span 2}
+.read .m{position:relative;min-height:0;max-height:480px;overflow:hidden;border-radius:12px;background:var(--wash-2)}
+.read .media.n2 .m,.read .media.n3 .m,.read .media.n4 .m{border-radius:8px}
+.read .m img{display:block;width:100%;height:100%;object-fit:cover}
+.read .m::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--rule);pointer-events:none}
+.read .m.off{display:flex;align-items:center;justify-content:center;min-height:96px;padding:16px 20px;background:var(--wash)}
+.read .m.off figcaption{display:flex;align-items:flex-start;gap:10px;max-width:440px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.read .m.off figcaption svg.i{margin-top:1px;color:var(--ink-3)}
+/* An image Kotodama talks about: the prototype's ringed screenshot region */
+.read .m.flag{box-shadow:0 0 0 2px var(--sakura);animation:ring .32s cubic-bezier(.2,0,0,1) .16s both}
+.read .m.off.flag{background:rgb(255 211 228/.45)}
+.read .m-kind{position:absolute;left:8px;bottom:8px;z-index:1;padding:2px 6px;border-radius:5px;background:rgb(22 21 26/.72);color:#fff;font-size:11px;font-weight:700;line-height:16px}
+
+/* Quoted post and link card */
+.read .qcard{margin-top:12px;padding:12px 14px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.read .q-h{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;line-height:20px}
+.read .q-h b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .q-h span:not(.av),.read .q-h time{flex-shrink:0;color:var(--ink-3)}
+.read .q-h time{margin-left:auto;font-size:13px}
+.read .q-t{margin-top:4px;font-size:15px;line-height:1.5}
+.read .qcard .media{margin-top:10px}
+.read .lcard{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2);font-size:13px;line-height:1.45;color:var(--ink-2)}
+.read .lcard svg.i{margin-top:1px;color:var(--ink-3)}
+.read .lcard small{display:block;font-size:12px;color:var(--ink-3)}
+
+/* Your reply: the draft is edited in place, set like the prototype's paragraph */
+.read .draft .dtext{display:block;width:100%;min-height:1.55em;margin:0;padding:0;border:0;outline:0;background:none;resize:none;field-sizing:content;font-size:16px;line-height:1.55;color:var(--ink)}
+.read .draft:has(.dtext:focus-visible){box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px rgb(212 47 120/.18)}
+.read .n.over{color:var(--danger);font-weight:600}
+.read .flip .ib:disabled{opacity:.4}
+.read .flip .ib:disabled:hover{background:none;color:var(--ink-3)}
+.read .draft.fail{display:flex;align-items:flex-start;gap:10px;background:var(--danger-soft);color:#6E1E22;font-size:14px;line-height:1.5}
+.read .draft.fail>svg.i{margin-top:2px;color:var(--danger)}
+.read .draft.fail b{font-weight:600;color:var(--danger)}
+.read .draft.fail .btn{margin-left:auto;flex-shrink:0}
+
+/* Margin notes: the anti-slop check's "Show original" */
+.read .note .orig{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--wash);font-size:13px;line-height:1.5;color:var(--ink-3);white-space:pre-line;overflow-wrap:anywhere}
+
+/* Voice picker */
+.voice-pop{width:248px}
+.voice-pop .mi svg.i.off{visibility:hidden}
+.voice-pop .mi[aria-checked=true]{font-weight:600}
+.voice-pop .mi[aria-checked=true] svg.i{color:var(--ink)}
+
+/* Insert sheet: the slot X's view sits in, and what shows when it can't */
+.xsheet .xframe{height:460px}
+.xsheet .x-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--ink-3)}
+.xsheet .xfail{display:flex;flex-direction:column;gap:12px}
+.xsheet .xfail .acts{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+.xsheet .xfail .acts .btn{margin-left:0}
+.xsheet .xfail-text{padding:14px 16px;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1px var(--rule-2);font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){
+  .read .m.flag{animation:none}
+}

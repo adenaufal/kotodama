@@ -1,0 +1,124 @@
+/* Voices (SCREENS.md §5.4). The page CSS from design/prototype/voices.html,
+   scoped to this screen so its class names can't reach other screens. The root
+   is display:contents, so the sheets still sit in .main's row. */
+
+[data-screen=voices]{
+  display:contents;
+
+  /* Two sheets: the voice list (320px) and the editor (the rest) */
+  .vl{width:320px;flex-shrink:0}
+  .ve{flex:1;container-type:inline-size}
+  .center{display:grid;place-items:center;padding:24px}
+
+  /* Voice list: Desk's queue rows, without the avatar column */
+  .vl .item{grid-template-columns:minmax(0,1fr);padding:14px 18px 15px}
+  .vn{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;line-height:20px}
+  .vn b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+  .vn .chip{height:20px;padding:0 6px;background:var(--wash-2)}
+  .vx{margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:19px;color:var(--ink-2)}
+  .vx.none{color:var(--ink-3)}
+  .vu{margin-top:3px;font-size:12px;line-height:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .vf{flex-shrink:0;display:flex;align-items:center;height:48px;padding:0 6px;border-top:1px solid var(--rule)}
+
+  /* Editor header */
+  .ve .sh h2{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .sh .need{font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .ib:disabled{opacity:.45}
+
+  /* Editor body: a 560px form and a 300px side panel, centred like Desk's reading page */
+  .ed{display:grid;grid-template-columns:minmax(0,560px) minmax(0,300px);column-gap:56px;align-items:start;width:min(916px,calc(100% - 48px));margin:0 auto;padding:20px 0 48px}
+  .fs{padding:18px 0}
+  .fs:first-child{padding-top:0}
+  .fs+.fs{border-top:1px solid var(--rule)}
+  .fs-t{display:block;font-size:14px;font-weight:700;line-height:20px}
+  .fs-d{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink-3)}
+  .fs-row{display:flex;align-items:flex-start;gap:16px}
+  .fs-row>div{flex:1;min-width:0}
+  textarea.input.who{height:72px;min-height:72px}
+
+  /* Tone: label, slider, value */
+  .tone{display:grid;grid-template-columns:104px minmax(0,1fr) 30px;align-items:center;column-gap:16px;row-gap:10px}
+  .tone .tl,.tone dt{font-size:13px;font-weight:500;line-height:20px;color:var(--ink-2)}
+  .tone output,.tone .v{font-size:13px;font-weight:600;line-height:20px;text-align:right;font-variant-numeric:tabular-nums}
+  dl.tone{margin:12px 0 0}
+  dl.tone dd{margin:0}
+  .bar{height:4px;border-radius:2px;background:var(--wash-2);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:2px;background:var(--ink)}
+
+  /* "Never say" entries that switch on an anti-slop rule */
+  .chip .gl{font-size:13px;font-weight:700;line-height:1}
+
+  /* Example replies */
+  .exs{display:flex;flex-direction:column;gap:8px}
+  .exq{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:12px 8px 12px 14px;border-radius:12px;background:var(--wash)}
+  .exq>svg.i{margin-top:3px;color:var(--ink-3)}
+  .exq blockquote{font-size:14px;line-height:1.5;text-wrap:pretty;white-space:pre-line;overflow-wrap:anywhere}
+  .exq .m{margin-top:4px;font-size:12px;line-height:16px;color:var(--ink-3)}
+  .exq .rs{font-size:12px;line-height:16px}
+  .exa{display:flex;gap:2px;margin-top:-3px}
+  .exe{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:var(--wash)}
+  .exe textarea.input{min-height:76px}
+  .exe-f{display:flex;align-items:center;gap:6px}
+  .exe-f .n{margin:0 auto 0 4px}
+  .blank{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px dashed var(--rule-2);border-radius:12px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .blank svg.i{margin-top:1px;color:var(--ink-3)}
+
+  /* Templates, new voice only */
+  .tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .tpl .choice{padding:14px}
+  .tpl .choice b{display:block;padding-right:24px;font-size:14px;font-weight:700;line-height:20px}
+  .tpl .choice span:last-child{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+
+  /* Side panel: Try it, or the posts Kotodama read. Sticks to the top while the form scrolls. */
+  .side{position:sticky;top:20px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+  .side-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .side-h h3{font-size:14px;font-weight:700;line-height:20px}
+  .side-h span{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .tp{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;margin-top:14px}
+  .tp-h{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:13px;line-height:22px}
+  .tp-h b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tp-h span{color:var(--ink-3);white-space:nowrap}
+  .tp-t{margin-top:1px;font-size:13px;line-height:1.5;text-wrap:pretty;white-space:pre-line;overflow-wrap:anywhere}
+  .side>.btn{margin-top:14px}
+  .sample{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--wash)}
+  .sample-h{display:flex;align-items:center;gap:7px;font-size:12px;line-height:18px;color:var(--ink-3)}
+  .sample-t{margin-top:6px;font-size:14px;line-height:1.55;text-wrap:pretty;white-space:pre-line}
+  .sample-f{display:flex;align-items:center;margin-top:8px;font-size:12px;line-height:16px}
+  .side .blank{margin-top:12px}
+  .side .note{margin-top:14px}
+
+  /* Learn from my posts: the proposal and the posts it came from */
+  .prop{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--wash);font-size:14px;line-height:1.5;text-wrap:pretty;white-space:pre-line}
+  .ev li{padding:14px 0}
+  .ev li:first-child{padding-top:0}
+  .ev li:last-child{padding-bottom:0}
+  .ev li+li{border-top:1px solid var(--rule)}
+  /* width:auto: desk.css has an unscoped .q{width:360px} for its queue sheet. */
+  .ev .q{width:auto;font-size:14px;line-height:1.5;text-wrap:pretty;white-space:pre-line}
+  .ev .m{margin-top:4px;font-size:12px;line-height:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .empty .glyph.kd{color:var(--sakura)}
+
+  /* Dialogs */
+  .confirm{width:460px}
+  .learn{width:540px}
+  .dtxt{font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+  .vsum{padding:12px 14px;border-radius:8px;background:var(--wash)}
+  .vsum b{display:block;font-size:14px;font-weight:700;line-height:20px}
+  .vsum span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+  .vsum .m{font-size:12px;color:var(--ink-3)}
+  .steps{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+  .steps li{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:14px}
+  .steps .g{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+  .steps b{display:block;font-size:14px;font-weight:600;line-height:20px}
+  .steps div>span{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+
+  @media (hover:hover){
+    .exq .ib:hover:not(:disabled){background:var(--wash-2)}
+  }
+
+  /* The window can be 1080px wide: below this the side panel moves under the form. */
+  @container (width < 860px){
+    .ed{grid-template-columns:minmax(0,1fr);row-gap:8px;max-width:600px}
+    .side{position:static}
+  }
+}

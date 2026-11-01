@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Demo mode: a local look-alike of an x.com timeline. It loads nothing from the network. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home / X (demo)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#fff;overflow-x:hidden}
+body{font:15px/20px TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0F1419;-webkit-font-smoothing:antialiased;overflow-y:scroll;scrollbar-width:thin}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg.i{width:18.75px;height:18.75px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Header */
+.top{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #EFF3F4}
+.bar{display:flex;align-items:center;gap:12px;min-height:53px;padding:0 16px}
+.bar h1{margin:0;font-size:20px;line-height:24px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar p{margin:0;font-size:13px;line-height:16px;color:#536471}
+.me{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:#16151A;color:#fff;font-size:13px;font-weight:700}
+.search{flex:1;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:9999px;background:#EFF3F4;color:#536471;font-size:15px;overflow:hidden;white-space:nowrap}
+.search span{color:#0F1419;overflow:hidden;text-overflow:ellipsis}
+[role=tablist]{display:flex}
+[role=tab]{flex:1;display:flex;justify-content:center;min-width:56px;padding:0 12px;color:#536471;font-weight:500;cursor:pointer}
+[role=tab] span{position:relative;padding:15px 0 14px;white-space:nowrap}
+[role=tab][aria-selected=true]{color:#0F1419;font-weight:700}
+[role=tab][aria-selected=true] span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:9999px;background:#1D9BF0}
+
+/* Posts */
+[data-testid=cellInnerDiv]{border-bottom:1px solid #EFF3F4}
+article{position:relative;padding:12px 16px 4px;outline:none;cursor:pointer}
+article:hover{background:#F7F9F9}
+article:focus-visible{box-shadow:inset 0 0 0 2px #8ECDF8}
+.ctx{display:flex;align-items:center;gap:6px;margin:0 0 4px 30px;font-size:13px;font-weight:700;color:#536471}
+.ctx svg.i{width:14px;height:14px}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+.t0{background:#16151A}.t1{background:#2F7D78}.t2{background:#A0652A}.t3{background:#7A3E6B}.t4{background:#5F7A3A}.t5{background:#A4513A}.t6{background:#4A5A6A}.t7{background:#3D6A99}
+.head{display:flex;align-items:baseline;gap:4px;min-width:0;color:#536471;white-space:nowrap}
+.head .name{display:inline-flex;align-items:center;gap:2px;min-width:0;flex-shrink:1;color:#0F1419;font-weight:700}
+.head .name span{overflow:hidden;text-overflow:ellipsis}
+.head .handle{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.head .time{flex:none}
+.head a:hover{text-decoration:underline}
+.badge{width:16px;height:16px;flex:none;fill:#1D9BF0}
+.replying{color:#536471}
+.replying a,.mention{color:#1D9BF0}
+[data-testid=tweetText]{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.media{margin-top:12px;border:1px solid #CFD9DE;border-radius:16px;overflow:hidden;background:#F7F9F9;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 18px}
+.shot{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:16px;color:#2A2830}
+.shot i{width:22px;height:22px;border-radius:50%;background:#CFD9DE;flex:none}
+.shot.bot i{background:#E8B4C8}
+.shot b{display:block;width:40%;height:6px;margin:2px 0 6px;border-radius:3px;background:#CFD9DE}
+[role=group]{display:flex;justify-content:space-between;align-items:center;max-width:425px;margin:4px -4px 0 -6px;color:#536471;font-size:13px}
+[role=group] button,[role=group] a{display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 6px;border-radius:9999px}
+[role=group] button:hover,[role=group] a:hover{color:#1D9BF0;background:rgb(29 155 240/.1)}
+[role=group] .end{display:flex}
+.empty{padding:36px 32px;text-align:left}
+.empty h2{margin:0 0 8px;font-size:31px;line-height:36px;font-weight:800}
+.empty p{margin:0;color:#536471}
+.foot{padding:20px 16px 40px;font-size:13px;color:#536471;text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-rt" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-views" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3L2.6 15.6l1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.2 2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div data-testid="primaryColumn">
+  <header class="top" id="top"></header>
+  <main id="timeline" aria-label="Timeline"></main>
+  <p class="foot">Sample posts for the Kotodama demo. Nothing here comes from X.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // The page's data comes from Kotodama (src/main/x/demo.ts) in the URL fragment: #d=<json>.
+  var page = { kind: new URLSearchParams(location.search).get('kind') || 'for-you', title: '', cards: [] };
+  try {
+    var m = /^#d=(.*)$/.exec(location.hash);
+    if (m) page = JSON.parse(decodeURIComponent(m[1]));
+  } catch (e) {
+    // Leave the empty page.
+  }
+  var cards = Array.isArray(page.cards) ? page.cards : [];
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === 'text') node.textContent = attrs[k];
+      else if (attrs[k] !== undefined && attrs[k] !== null && attrs[k] !== false) node.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return node;
+  }
+
+  function icon(name, cls) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', cls || 'i');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? v : 0; }
+
+  /** X's short counts: 980, 1.9K, 12K, 1.2M. */
+  function short(n) {
+    if (n < 1000) return n ? String(n) : '';
+    if (n < 1e6) return (n < 1e4 ? (Math.floor(n / 100) / 10).toString() : Math.floor(n / 1000).toString()) + 'K';
+    return (Math.floor(n / 1e5) / 10).toString() + 'M';
+  }
+
+  /** X's post times: 12m, 2h, then Oct 29. */
+  function when(iso) {
+    var t = Date.parse(iso);
+    if (!isFinite(t)) return '';
+    var s = Math.max(0, (Date.now() - t) / 1000);
+    if (s < 60) return Math.floor(s) + 's';
+    if (s < 3600) return Math.floor(s / 60) + 'm';
+    if (s < 86400) return Math.floor(s / 3600) + 'h';
+    return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  /** Post text with @handles in X's blue. Text only, never HTML. */
+  function richText(text) {
+    var parts = str(text).split(/(@[A-Za-z0-9_]{1,15})/);
+    return parts.map(function (p, i) { return i % 2 ? el('span', { class: 'mention', text: p }) : p; });
+  }
+
+  function tabs(names, selected) {
+    return el('div', { role: 'tablist', 'data-testid': 'ScrollSnap-List' }, names.map(function (name) {
+      return el('a', { role: 'tab', href: '#', 'aria-selected': String(name === selected) }, [el('span', { text: name })]);
+    }));
+  }
+
+  function header() {
+    var top = document.getElementById('top');
+    var kind = page.kind;
+    var title = str(page.title);
+    if (kind === 'for-you' || kind === 'following') {
+      document.title = 'Home / X (demo)';
+      top.appendChild(el('div', { class: 'bar' }, [el('span', { class: 'me', 'aria-hidden': 'true', text: 'A' }), el('h1', { text: 'Home' })]));
+      top.appendChild(tabs(['For you', 'Following'], kind === 'following' ? 'Following' : 'For you'));
+    } else if (kind === 'mentions') {
+      document.title = 'Notifications / X (demo)';
+      top.appendChild(el('div', { class: 'bar' }, [el('h1', { text: 'Notifications' })]));
+      top.appendChild(tabs(['All', 'Verified', 'Mentions'], 'Mentions'));
+    } else if (kind === 'search') {
+      document.title = str(page.param) + ' - Search / X (demo)';
+      top.appendChild(el('div', { class: 'bar' }, [el('div', { class: 'search' }, [icon('search'), el('span', { text: str(page.param) })])]));
+      top.appendChild(tabs(['Top', 'Latest', 'People', 'Media'], 'Latest'));
+    } else if (kind === 'profile') {
+      var handle = str(page.param).replace(/^@/, '');
+      var who = cards[0] && cards[0].handle && cards[0].handle.toLowerCase() === handle.toLowerCase() ? cards[0].name : '@' + handle;
+      document.title = who + ' / X (demo)';
+      top.appendChild(el('div', { class: 'bar' }, [el('div', {}, [el('h1', { text: who }), el('p', { text: cards.length + (cards.length === 1 ? ' post' : ' posts') })])]));
+      top.appendChild(tabs(['Posts', 'Replies', 'Media'], 'Posts'));
+    } else {
+      document.title = (title || 'List') + ' / X (demo)';
+      top.appendChild(el('div', { class: 'bar' }, [el('div', {}, [el('h1', { text: title || 'List' }), el('p', { text: '@adenaufal' })])]));
+    }
+  }
+
+  function action(name, testid, count, label) {
+    return el('button', { type: 'button', 'data-testid': testid, 'aria-label': (count ? count + ' ' : '') + label }, [icon(name), el('span', { text: short(count) })]);
+  }
+
+  function article(c) {
+    var id = str(c.id);
+    var handle = str(c.handle);
+    var tone = typeof c.tone === 'number' ? c.tone : 6;
+    var metrics = c.metrics || {};
+    var replies = num(metrics.replies), reposts = num(metrics.reposts), likes = num(metrics.likes), views = num(metrics.views);
+    var nameLink = el('a', { class: 'name', href: 'https://x.com/' + handle, role: 'link' }, [el('span', { text: str(c.name) }), c.verified ? icon('badge', 'badge') : null]);
+    var time = el('a', { class: 'time', href: 'https://x.com/' + handle + '/status/' + id, role: 'link' }, [el('time', { datetime: str(c.at), text: when(c.at) })]);
+    var body = el('div', {}, [
+      el('div', { class: 'head', 'data-testid': 'User-Name' }, [nameLink, el('span', { class: 'handle', text: '@' + handle }), el('span', { 'aria-hidden': 'true', text: '·' }), time]),
+      c.replyTo ? el('div', { class: 'replying' }, ['Replying to ', el('a', { href: 'https://x.com/' + str(c.replyTo), text: '@' + str(c.replyTo) })]) : null,
+      el('div', { 'data-testid': 'tweetText', lang: str(c.lang) || 'en', dir: 'auto' }, richText(c.text)),
+      c.photo ? el('div', { class: 'media', 'data-testid': 'tweetPhoto', role: 'img', 'aria-label': str(c.photo.alt) || 'Image' }, [
+        el('div', { class: 'shot' }, [el('i'), el('div', {}, [el('b'), 'We cut onboarding from 9 steps to 3. (1/7)'])]),
+        el('div', { class: 'shot bot' }, [el('i'), el('div', {}, [el('b'), 'Great point!! Totally agree.'])]),
+      ]) : null,
+      el('div', { role: 'group', 'aria-label': [replies + ' replies', reposts + ' reposts', likes + ' likes', views ? views + ' views' : ''].filter(Boolean).join(', ') }, [
+        action('reply', 'reply', replies, 'Replies. Reply'),
+        action('rt', 'retweet', reposts, 'reposts. Repost'),
+        action('heart', 'like', likes, 'Likes. Like'),
+        el('a', { href: 'https://x.com/' + handle + '/status/' + id + '/analytics', 'aria-label': views + ' views. View post analytics' }, [icon('views'), el('span', { text: short(views) })]),
+        el('div', { class: 'end' }, [action('bookmark', 'bookmark', 0, 'Bookmark'), action('share', 'share', 0, 'Share post')]),
+      ]),
+    ]);
+    var art = el('article', { 'data-testid': 'tweet', role: 'article', tabindex: '0' }, [
+      c.repostedBy ? el('div', { class: 'ctx', 'data-testid': 'socialContext' }, [icon('rt'), str(c.repostedBy) + ' reposted']) : null,
+      el('div', { class: 'row' }, [el('div', { class: 'av t' + tone, 'aria-hidden': 'true', text: (str(c.name) || handle).charAt(0).toUpperCase() }), body]),
+    ]);
+    return el('div', { 'data-testid': 'cellInnerDiv' }, [art]);
+  }
+
+  header();
+  var timeline = document.getElementById('timeline');
+  if (!cards.length) {
+    timeline.appendChild(el('div', { class: 'empty' }, [el('h2', { text: 'Nothing here yet' }), el('p', { text: 'When there are posts, they show up here.' })]));
+  } else {
+    cards.forEach(function (c) { timeline.appendChild(article(c)); });
+  }
+
+  // Like X's own web app, links and buttons here never navigate. In demo mode nothing does.
+  document.addEventListener('click', function (event) {
+    var link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (link) event.preventDefault();
+  });
+})();
+</script>
+</body>
+</html>
