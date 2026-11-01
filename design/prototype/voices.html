@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voices · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+/* Two sheets: the voice list (320px) and the editor (the rest) */
+.vl{width:320px;flex-shrink:0}
+.ve{flex:1}
+
+/* Voice list: Desk's queue rows, without the avatar column */
+.vl .item{grid-template-columns:minmax(0,1fr);padding:14px 18px 15px}
+.vn{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;line-height:20px}
+.vn b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+.vn .chip{height:20px;padding:0 6px;background:var(--wash-2)}
+.vx{margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:19px;color:var(--ink-2)}
+.vx.none{color:var(--ink-3)}
+.vu{margin-top:3px;font-size:12px;line-height:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.vf{flex-shrink:0;display:flex;align-items:center;height:48px;padding:0 6px;border-top:1px solid var(--rule)}
+
+/* Editor header */
+.sh .need{font-size:12px;color:var(--ink-3);white-space:nowrap}
+
+/* Editor body: a 560px form and a 300px side panel, centred like Desk's reading page */
+.ed{display:grid;grid-template-columns:560px 300px;column-gap:56px;align-items:start;width:916px;margin:0 auto;padding:20px 0 48px}
+.fs{padding:18px 0}
+.fs:first-child{padding-top:0}
+.fs+.fs{border-top:1px solid var(--rule)}
+.fs-t{display:block;font-size:14px;font-weight:700;line-height:20px}
+.fs-d{margin-top:2px;font-size:13px;line-height:18px;color:var(--ink-3)}
+.fs-row{display:flex;align-items:flex-start;gap:16px}
+.fs-row>div{flex:1;min-width:0}
+textarea.input.who{height:72px;min-height:72px}
+
+/* Tone: label, slider, value */
+.tone{display:grid;grid-template-columns:104px minmax(0,1fr) 30px;align-items:center;column-gap:16px;row-gap:10px}
+.tone label,.tone dt{font-size:13px;font-weight:500;line-height:20px;color:var(--ink-2)}
+.tone output,.tone .v{font-size:13px;font-weight:600;line-height:20px;text-align:right;font-variant-numeric:tabular-nums}
+dl.tone{margin:12px 0 0}
+dl.tone dd{margin:0}
+.bar{height:4px;border-radius:2px;background:var(--wash-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--ink)}
+
+/* Example replies */
+.exs{display:flex;flex-direction:column;gap:8px}
+.exq{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:12px 8px 12px 14px;border-radius:12px;background:var(--wash)}
+.exq>svg.i{margin-top:3px;color:var(--ink-3)}
+.exq blockquote{font-size:14px;line-height:1.5;text-wrap:pretty}
+.exq .m{margin-top:4px;font-size:12px;line-height:16px;color:var(--ink-3)}
+.exa{display:flex;gap:2px;margin-top:-3px}
+.blank{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px dashed var(--rule-2);border-radius:12px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.blank svg.i{margin-top:1px;color:var(--ink-3)}
+
+/* Templates, new voice only */
+.tpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tpl .choice{padding:14px}
+.tpl .choice b{display:block;padding-right:24px;font-size:14px;font-weight:700;line-height:20px}
+.tpl .choice span:last-child{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+
+/* Side panel: Try it, or the replies Kotodama read. Sticks to the top while the form scrolls. */
+.side{position:sticky;top:20px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.side-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.side-h h3{font-size:14px;font-weight:700;line-height:20px}
+.side-h span{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tp{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;margin-top:14px}
+.tp-h{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:13px;line-height:22px}
+.tp-h b{font-weight:700;white-space:nowrap}
+.tp-h span{color:var(--ink-3);white-space:nowrap}
+.tp-t{margin-top:1px;font-size:13px;line-height:1.5;text-wrap:pretty}
+.side>.btn{margin-top:14px}
+.sample{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--wash)}
+.sample-h{display:flex;align-items:center;gap:7px;font-size:12px;line-height:18px;color:var(--ink-3)}
+.sample-t{margin-top:6px;font-size:14px;line-height:1.55;text-wrap:pretty}
+.sample-f{display:flex;align-items:center;margin-top:8px;font-size:12px;line-height:16px}
+.side .blank{margin-top:12px}
+.side .note{margin-top:14px}
+/* proto.css leaves .note.flow static, which would stretch its petal bar over the whole panel */
+.note.flow{position:relative}
+
+/* Learn from my posts: the proposal and the replies it came from */
+.finds{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.prop{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--wash);font-size:14px;line-height:1.5;text-wrap:pretty}
+.ev li{padding:14px 0}
+.ev li:first-child{padding-top:0}
+.ev li:last-child{padding-bottom:0}
+.ev li+li{border-top:1px solid var(--rule)}
+.ev .q{font-size:14px;line-height:1.5;text-wrap:pretty}
+.ev .m{margin-top:4px;font-size:12px;line-height:16px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* Dialogs */
+.confirm{width:460px}
+.learn{width:540px}
+.dtxt{font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.vsum{padding:12px 14px;border-radius:8px;background:var(--wash)}
+.vsum b{display:block;font-size:14px;font-weight:700;line-height:20px}
+.vsum span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.vsum .m{font-size:12px;color:var(--ink-3)}
+.steps{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:14px}
+.steps .g{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.steps b{display:block;font-size:14px;font-weight:600;line-height:20px}
+.steps div>span{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+
+/* Account popover, as on Desk */
+.acct{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.acct b{display:block;font-size:14px;font-weight:700}
+.acct>div>span{display:block;font-size:13px;color:var(--ink-3)}
+
+@media (hover:hover){
+  .exq .ib:hover{background:var(--wash-2)}
+}
+</style>
+</head>
+<body data-states="default:Default|new:New voice|learning:Learn from my posts" data-overlays="delete:Delete voice|import:How learning works">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <a class="find" href="desk.html#open=palette"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></a>
+    <div class="tbr">
+      <span class="sess"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <a class="rb" href="desk.html" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></a>
+      <a class="rb" href="deck.html" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></a>
+      <a class="rb" href="voices.html" aria-current="page" aria-label="Voices"><svg class="i"><use href="#i-mic"/></svg></a>
+      <a class="rb" href="sent.html" aria-label="Sent"><svg class="i"><use href="#i-hist"/></svg></a>
+      <span class="sp"></span>
+      <a class="rb" href="settings.html" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+      <button type="button" class="me" data-open="account" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <!-- Voice list -->
+    <section class="sheet vl" aria-label="Brand voices">
+      <header class="sh">
+        <h2>Brand voices</h2><span class="ct">3</span><span class="grow"></span>
+        <button type="button" class="btn btn-s btn-sm" data-go="new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>New voice</button>
+      </header>
+
+      <div class="list" data-when="default">
+        <button type="button" class="item" aria-current="true">
+          <span class="vn"><b>Builder voice</b><span class="chip">Default</span></span>
+          <span class="vx">Indie builder in Jakarta. Writes short, dry, specific replies.</span>
+          <span class="vu">Used 142 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Kantor formal</b></span>
+          <span class="vx" lang="id">Bahasa baku untuk urusan kantor dan klien. Sopan, kalimat lengkap.</span>
+          <span class="vu">Used 18 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Santai ID</b></span>
+          <span class="vx" lang="id">Santai, campur Indo-Inggris. Bercanda boleh, jualan jangan.</span>
+          <span class="vu">Used 31 times</span>
+        </button>
+      </div>
+
+      <div class="list" data-when="new">
+        <button type="button" class="item" aria-current="true">
+          <span class="vn"><b>Untitled voice</b></span>
+          <span class="vx none">No description yet</span>
+          <span class="vu">Not saved yet</span>
+        </button>
+        <button type="button" class="item" data-go="default">
+          <span class="vn"><b>Builder voice</b><span class="chip">Default</span></span>
+          <span class="vx">Indie builder in Jakarta. Writes short, dry, specific replies.</span>
+          <span class="vu">Used 142 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Kantor formal</b></span>
+          <span class="vx" lang="id">Bahasa baku untuk urusan kantor dan klien. Sopan, kalimat lengkap.</span>
+          <span class="vu">Used 18 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Santai ID</b></span>
+          <span class="vx" lang="id">Santai, campur Indo-Inggris. Bercanda boleh, jualan jangan.</span>
+          <span class="vu">Used 31 times</span>
+        </button>
+      </div>
+
+      <div class="list" data-when="learning">
+        <button type="button" class="item" aria-current="true">
+          <span class="vn"><b>From my posts</b><span class="chip kd">Proposed</span></span>
+          <span class="vx">Short replies, Indonesian and English, no hype.</span>
+          <span class="vu">Not saved yet</span>
+        </button>
+        <button type="button" class="item" data-go="default">
+          <span class="vn"><b>Builder voice</b><span class="chip">Default</span></span>
+          <span class="vx">Indie builder in Jakarta. Writes short, dry, specific replies.</span>
+          <span class="vu">Used 142 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Kantor formal</b></span>
+          <span class="vx" lang="id">Bahasa baku untuk urusan kantor dan klien. Sopan, kalimat lengkap.</span>
+          <span class="vu">Used 18 times</span>
+        </button>
+        <button type="button" class="item">
+          <span class="vn"><b>Santai ID</b></span>
+          <span class="vx" lang="id">Santai, campur Indo-Inggris. Bercanda boleh, jualan jangan.</span>
+          <span class="vu">Used 31 times</span>
+        </button>
+      </div>
+
+      <footer class="vf">
+        <button type="button" class="btn btn-g" data-open="import"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Learn from my posts</button>
+      </footer>
+    </section>
+
+    <!-- Editor -->
+    <section class="sheet ve" aria-label="Voice editor">
+      <header class="sh" data-when="default">
+        <h2>Builder voice</h2><span class="src">Default voice</span><span class="grow"></span>
+        <button type="button" class="btn btn-g" disabled title="Builder voice is already your default">Set as default</button>
+        <button type="button" class="ib" data-open="delete" aria-label="Delete voice"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button type="button" class="btn btn-p">Save voice</button>
+      </header>
+      <header class="sh" data-when="new">
+        <h2>Untitled voice</h2><span class="src">Not saved yet</span><span class="grow"></span>
+        <button type="button" class="btn btn-g" data-go="default">Discard</button>
+        <span class="need" id="n-need">Add a name to save</span>
+        <button type="button" class="btn btn-p" disabled aria-describedby="n-need">Save voice</button>
+      </header>
+      <header class="sh" data-when="learning">
+        <h2>From my posts</h2><span class="src">Proposed, not saved yet</span><span class="grow"></span>
+        <button type="button" class="btn btn-g" data-go="default">Discard</button>
+        <button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg>Edit first</button>
+        <button type="button" class="btn btn-p"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Accept as new voice</button>
+      </header>
+
+      <!-- Default: Builder voice -->
+      <div class="scroll" data-when="default">
+        <div class="ed">
+          <div class="form">
+            <section class="fs">
+              <label class="fs-t" for="v-name">Name</label>
+              <input class="input mt-8" id="v-name" value="Builder voice">
+            </section>
+            <section class="fs">
+              <label class="fs-t" for="v-who">Who's talking</label>
+              <p class="fs-d" id="v-who-d">Kotodama reads this before every draft. Write it the way you'd brief a friend.</p>
+              <textarea class="input who mt-12" id="v-who" rows="2" aria-describedby="v-who-d">Indie builder in Jakarta. Writes short, dry, specific replies. Shares what worked, not what to buy.</textarea>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t" id="v-lang">Language</h3>
+              <div class="seg mt-12" role="group" aria-labelledby="v-lang"><button type="button" aria-pressed="true">Match the post</button><button type="button" aria-pressed="false">English</button><button type="button" aria-pressed="false">Indonesian</button><button type="button" aria-pressed="false">Mixed</button></div>
+              <p class="hint">Answers in the language of the post. A mixed post gets a mixed reply.</p>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Tone</h3>
+              <p class="fs-d">How each draft leans, from 0 to 100. Your example replies count for more.</p>
+              <div class="tone mt-12">
+                <label for="v-t1">Formality</label><input class="range" type="range" id="v-t1" min="0" max="100" value="30"><output for="v-t1">30</output>
+                <label for="v-t2">Humor</label><input class="range" type="range" id="v-t2" min="0" max="100" value="45"><output for="v-t2">45</output>
+                <label for="v-t3">Technical</label><input class="range" type="range" id="v-t3" min="0" max="100" value="60"><output for="v-t3">60</output>
+                <label for="v-t4">Empathy</label><input class="range" type="range" id="v-t4" min="0" max="100" value="55"><output for="v-t4">55</output>
+                <label for="v-t5">Energy</label><input class="range" type="range" id="v-t5" min="0" max="100" value="40"><output for="v-t5">40</output>
+                <label for="v-t6">Authenticity</label><input class="range" type="range" id="v-t6" min="0" max="100" value="85"><output for="v-t6">85</output>
+              </div>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Lean on</h3>
+              <p class="fs-d">Phrases that sound like you. Used now and then, not in every reply.</p>
+              <div class="chips mt-12">
+                <span class="chip">what worked for us<button type="button" class="x" aria-label="Remove what worked for us"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip">small thing:<button type="button" class="x" aria-label="Remove small thing:"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add phrase</button>
+              </div>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Never say</h3>
+              <p class="fs-d">Kotodama rewrites any draft that uses one of these.</p>
+              <div class="chips mt-12">
+                <span class="chip">Great point!<button type="button" class="x" aria-label="Remove Great point!"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip">game-changer<button type="button" class="x" aria-label="Remove game-changer"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip">Let's dive in<button type="button" class="x" aria-label="Remove Let's dive in"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg>Emoji<button type="button" class="x" aria-label="Remove Emoji"><svg class="i"><use href="#i-x"/></svg></button></span>
+                <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add phrase</button>
+              </div>
+            </section>
+            <section class="fs">
+              <div class="fs-row">
+                <div><h3 class="fs-t">Example replies</h3><p class="fs-d">Replies you wrote. They teach this voice more than the sliders do.</p></div>
+                <button type="button" class="btn btn-s btn-sm"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add example</button>
+              </div>
+              <ul class="exs mt-12">
+                <li class="exq">
+                  <svg class="i" aria-hidden="true"><use href="#i-quote"/></svg>
+                  <div><blockquote>We tried Tauri first. Less RAM, but WebView2 quirks cost us two weeks. Back on Electron, no regrets.</blockquote><p class="m">To @dimasarya_, on Electron vs Tauri</p></div>
+                  <div class="exa"><button type="button" class="ib ib-sm" aria-label="Edit example 1"><svg class="i"><use href="#i-edit"/></svg></button><button type="button" class="ib ib-sm" aria-label="Delete example 1"><svg class="i"><use href="#i-trash"/></svg></button></div>
+                </li>
+                <li class="exq">
+                  <svg class="i" aria-hidden="true"><use href="#i-quote"/></svg>
+                  <div><blockquote lang="id">Small thing: 100 user pertama kami datang dari balas thread orang, bukan dari launch. Pelan, tapi yang datang beneran pakai.</blockquote><p class="m">To @fajarnug, on the first 100 users</p></div>
+                  <div class="exa"><button type="button" class="ib ib-sm" aria-label="Edit example 2"><svg class="i"><use href="#i-edit"/></svg></button><button type="button" class="ib ib-sm" aria-label="Delete example 2"><svg class="i"><use href="#i-trash"/></svg></button></div>
+                </li>
+                <li class="exq">
+                  <svg class="i" aria-hidden="true"><use href="#i-quote"/></svg>
+                  <div><blockquote>What worked for us: answer the one question they asked, then stop. Nobody needs three paragraphs of agreeing.</blockquote><p class="m">To @nadiaputri, on low-effort replies</p></div>
+                  <div class="exa"><button type="button" class="ib ib-sm" aria-label="Edit example 3"><svg class="i"><use href="#i-edit"/></svg></button><button type="button" class="ib ib-sm" aria-label="Delete example 3"><svg class="i"><use href="#i-trash"/></svg></button></div>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="side" aria-labelledby="try-t">
+            <div class="side-h"><h3 id="try-t">Try it</h3><span>Not saved or posted</span></div>
+            <label class="lbl" for="try-post">Sample post</label>
+            <select class="input" id="try-post">
+              <option selected>Rara on AI reply tools</option>
+              <option>Lukman on mixed-language threads</option>
+              <option>Dimas on Electron vs Tauri</option>
+              <option>Nadia on low-effort replies</option>
+            </select>
+            <div class="tp">
+              <span class="av s c1" aria-hidden="true">R</span>
+              <div>
+                <p class="tp-h"><b>Rara Prameswari</b><span>@rarabuilds</span></p>
+                <p class="tp-t">AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft a sample</button>
+            <div class="sample" data-count-scope>
+              <p class="sample-h"><span class="av xs me" aria-hidden="true">A</span>You, in Builder voice</p>
+              <p class="sample-t" data-count-src>Same lesson here. What worked for us: read the whole thread and the screenshots before drafting. <span class="mk" style="--d:120ms">Otherwise you're answering a post nobody wrote.</span></p>
+              <p class="sample-f"><span class="n" data-count></span></p>
+            </div>
+            <p class="note flow">Dry, specific, no pitch: that's this voice.</p>
+          </aside>
+        </div>
+      </div>
+
+      <!-- New: empty editor with templates -->
+      <div class="scroll" data-when="new">
+        <div class="ed">
+          <div class="form">
+            <section class="fs">
+              <h3 class="fs-t" id="n-tpl">Start from a template</h3>
+              <p class="fs-d">Fills in everything below. You can change any of it.</p>
+              <div class="tpl mt-12" role="radiogroup" aria-labelledby="n-tpl">
+                <label class="choice"><input type="radio" name="tpl"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><b>Builder</b><span>Short, dry, specific. Shares what worked.</span></label>
+                <label class="choice"><input type="radio" name="tpl"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><b>Friendly expert</b><span>Warm and clear. Explains the why, skips the jargon.</span></label>
+                <label class="choice"><input type="radio" name="tpl"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><b>Formal office</b><span>Polite, complete sentences, no slang.</span></label>
+              </div>
+            </section>
+            <section class="fs">
+              <label class="fs-t" for="n-name">Name</label>
+              <input class="input mt-8" id="n-name" placeholder="e.g. Launch week">
+            </section>
+            <section class="fs">
+              <label class="fs-t" for="n-who">Who's talking</label>
+              <p class="fs-d" id="n-who-d">Kotodama reads this before every draft. Write it the way you'd brief a friend.</p>
+              <textarea class="input who mt-12" id="n-who" rows="2" aria-describedby="n-who-d" placeholder="e.g. Product lead at a Jakarta startup. Polite, short, no jargon."></textarea>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t" id="n-lang">Language</h3>
+              <div class="seg mt-12" role="group" aria-labelledby="n-lang"><button type="button" aria-pressed="true">Match the post</button><button type="button" aria-pressed="false">English</button><button type="button" aria-pressed="false">Indonesian</button><button type="button" aria-pressed="false">Mixed</button></div>
+              <p class="hint">Answers in the language of the post. A mixed post gets a mixed reply.</p>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Tone</h3>
+              <p class="fs-d">How each draft leans, from 0 to 100. Your example replies count for more.</p>
+              <div class="tone mt-12">
+                <label for="n-t1">Formality</label><input class="range" type="range" id="n-t1" min="0" max="100" value="50"><output for="n-t1">50</output>
+                <label for="n-t2">Humor</label><input class="range" type="range" id="n-t2" min="0" max="100" value="50"><output for="n-t2">50</output>
+                <label for="n-t3">Technical</label><input class="range" type="range" id="n-t3" min="0" max="100" value="50"><output for="n-t3">50</output>
+                <label for="n-t4">Empathy</label><input class="range" type="range" id="n-t4" min="0" max="100" value="50"><output for="n-t4">50</output>
+                <label for="n-t5">Energy</label><input class="range" type="range" id="n-t5" min="0" max="100" value="50"><output for="n-t5">50</output>
+                <label for="n-t6">Authenticity</label><input class="range" type="range" id="n-t6" min="0" max="100" value="50"><output for="n-t6">50</output>
+              </div>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Lean on</h3>
+              <p class="fs-d">Phrases that sound like you. Used now and then, not in every reply.</p>
+              <div class="chips mt-12"><button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add phrase</button></div>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Never say</h3>
+              <p class="fs-d">Kotodama rewrites any draft that uses one of these.</p>
+              <div class="chips mt-12"><button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add phrase</button></div>
+            </section>
+            <section class="fs">
+              <div class="fs-row">
+                <div><h3 class="fs-t">Example replies</h3><p class="fs-d">Replies you wrote. They teach this voice more than the sliders do.</p></div>
+                <button type="button" class="btn btn-s btn-sm"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add example</button>
+              </div>
+              <p class="blank mt-12"><svg class="i" aria-hidden="true"><use href="#i-quote"/></svg><span>Paste two or three replies you wrote on X. Real examples teach a voice more than any slider.</span></p>
+            </section>
+          </div>
+
+          <aside class="side" aria-labelledby="try-t-n">
+            <div class="side-h"><h3 id="try-t-n">Try it</h3><span>Not saved or posted</span></div>
+            <label class="lbl" for="try-post-n">Sample post</label>
+            <select class="input" id="try-post-n">
+              <option selected>Rara on AI reply tools</option>
+              <option>Lukman on mixed-language threads</option>
+              <option>Dimas on Electron vs Tauri</option>
+              <option>Nadia on low-effort replies</option>
+            </select>
+            <div class="tp">
+              <span class="av s c1" aria-hidden="true">R</span>
+              <div>
+                <p class="tp-h"><b>Rara Prameswari</b><span>@rarabuilds</span></p>
+                <p class="tp-t">AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-s" disabled><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft a sample</button>
+            <p class="blank"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg><span>Pick a template or say who's talking, then draft a sample to hear the voice.</span></p>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Learning: the voice Kotodama proposes from the user's own replies -->
+      <div class="scroll" data-when="learning">
+        <div class="ed">
+          <div class="form">
+            <section class="fs">
+              <p class="kd-line"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Read 60 of your recent replies on your profile</p>
+              <h3 class="h1 mt-12">You write short replies, mix Indonesian and English, and avoid hype words.</h3>
+              <ul class="finds" aria-label="What Kotodama found">
+                <li class="note flow"><b>Short replies</b>Median 140 characters. Four in five are one or two sentences.</li>
+                <li class="note flow"><b>Mixes Indonesian and English</b>Often in the same sentence, like <span lang="id">“setuju, tapi the real issue is distribution.”</span></li>
+                <li class="note flow"><b>Avoids hype words</b>No “game-changer”, “insane” or “next level” in 60 replies. They go into Never say.</li>
+              </ul>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Proposed tone</h3>
+              <p class="fs-d">Read-only here. Choose Edit first to change it.</p>
+              <dl class="tone">
+                <dt>Formality</dt><dd class="bar" aria-hidden="true"><i style="width:20%"></i></dd><dd class="v">20</dd>
+                <dt>Humor</dt><dd class="bar" aria-hidden="true"><i style="width:50%"></i></dd><dd class="v">50</dd>
+                <dt>Technical</dt><dd class="bar" aria-hidden="true"><i style="width:55%"></i></dd><dd class="v">55</dd>
+                <dt>Empathy</dt><dd class="bar" aria-hidden="true"><i style="width:60%"></i></dd><dd class="v">60</dd>
+                <dt>Energy</dt><dd class="bar" aria-hidden="true"><i style="width:35%"></i></dd><dd class="v">35</dd>
+                <dt>Authenticity</dt><dd class="bar" aria-hidden="true"><i style="width:90%"></i></dd><dd class="v">90</dd>
+              </dl>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Who's talking</h3>
+              <p class="prop">Builder in Jakarta who answers in a sentence or two. Switches between Indonesian and English mid-sentence. Plain claims, real numbers, no hype.</p>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Lean on</h3>
+              <div class="chips mt-12"><span class="chip" lang="id">setuju, tapi</span><span class="chip">small thing:</span><span class="chip" lang="id">jujur</span></div>
+            </section>
+            <section class="fs">
+              <h3 class="fs-t">Never say</h3>
+              <div class="chips mt-12"><span class="chip">game-changer</span><span class="chip">insane</span><span class="chip">next level</span><span class="chip">Let's dive in</span></div>
+            </section>
+          </div>
+
+          <aside class="side" aria-labelledby="ev-t">
+            <div class="side-h"><h3 id="ev-t">From your replies</h3><span>3 of 60</span></div>
+            <ul class="ev">
+              <li>
+                <p class="q" lang="id"><span class="mk" style="--d:80ms">Setuju, tapi the real issue is distribution.</span> Produk bagus tanpa distribusi itu hobi. We learned that after two launches nobody saw.</p>
+                <p class="m">To @fajarnug, 131 characters</p>
+                <p class="rs">Indonesian and English in one reply</p>
+              </li>
+              <li>
+                <p class="q" lang="id">Nggak perlu AI buat ini. <span class="mk" style="--d:200ms">Satu cron job, 20 baris, beres.</span></p>
+                <p class="m">To @zhafir_dev, 56 characters</p>
+                <p class="rs">Short and specific</p>
+              </li>
+              <li>
+                <p class="q">It's a good tool. <span class="mk" style="--d:320ms">It saved me ten minutes a day</span>, which is the whole review.</p>
+                <p class="m">To @ayulestari, 75 characters</p>
+                <p class="rs">A plain claim instead of hype</p>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay: delete a voice (a non-default one, as the example) -->
+  <div class="overlay" data-overlay="delete" hidden>
+    <div class="dialog confirm" role="dialog" aria-label="Delete Kantor formal?">
+      <div class="dlg-h"><h2>Delete Kantor formal?</h2><button type="button" class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-b">
+        <div class="vsum"><b>Kantor formal</b><span lang="id">Bahasa baku untuk urusan kantor dan klien. Sopan, kalimat lengkap.</span><span class="m">Used 18 times</span></div>
+        <p class="dtxt mt-16">Replies you already sent with this voice stay in Sent, and nothing changes on X. The voice, its tone and its example replies are removed from this PC. This can't be undone.</p>
+      </div>
+      <div class="dlg-f"><button type="button" class="btn btn-s" data-close autofocus>Cancel</button><button type="button" class="btn btn-d" data-close>Delete voice</button></div>
+    </div>
+  </div>
+
+  <!-- Overlay: Learn from my posts, explained -->
+  <div class="overlay" data-overlay="import" hidden>
+    <div class="dialog learn" role="dialog" aria-label="Learn from my posts">
+      <div class="dlg-h"><h2>Learn from my posts</h2><button type="button" class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-b">
+        <p class="dtxt">Kotodama can propose a voice from replies you've already posted. It works from your own profile, in a page you open.</p>
+        <ul class="steps">
+          <li><span class="g" aria-hidden="true"><svg class="i"><use href="#i-user"/></svg></span><div><b>Kotodama reads your replies only while your profile is open in Deck.</b><span>Open the Replies tab and scroll back as far as you like. It reads what X shows you there, and never scrolls or browses by itself.</span></div></li>
+          <li><span class="g" aria-hidden="true"><svg class="i"><use href="#i-spark"/></svg></span><div><b>You get a proposed voice to accept, edit or discard.</b><span>Nothing is saved until you choose. Your other voices stay as they are.</span></div></li>
+          <li><span class="g" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span><div><b>Nothing leaves your PC except text sent to your AI provider.</b><span>The replies go to Anthropic Claude with your own API key, to write the proposal.</span></div></li>
+        </ul>
+      </div>
+      <div class="dlg-f"><button type="button" class="btn btn-s" data-close>Cancel</button><a class="btn btn-p" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Open my profile in Deck</a></div>
+    </div>
+  </div>
+
+  <!-- Overlay: account menu, as on Desk -->
+  <div class="overlay clear" data-overlay="account" hidden>
+    <div class="pop" role="menu" aria-label="Account" style="left:64px;bottom:12px;width:264px">
+      <div class="acct"><span class="av me" aria-hidden="true">A</span><div><b>Ade</b><span>@adenaufal</span></div></div>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Open my profile in Deck</a>
+      <button type="button" class="mi" role="menuitem" disabled><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Add another X account<span class="meta">Later</span></button>
+      <button type="button" class="mi" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out of X</button>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Settings<span class="kbd">Ctrl ,</span></a>
+      <a class="mi" role="menuitem" href="settings.html#section=shortcuts"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts</a>
+    </div>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+<script>
+/* Page-only helpers: [data-go] buttons switch this page's state through the prototype bar,
+   and each tone slider keeps its value readout in step. */
+document.addEventListener("click", function (e) {
+  var g = e.target.closest("[data-go]");
+  var b = g && document.querySelector('.pbar [data-set-state="' + g.getAttribute("data-go") + '"]');
+  if (b) b.click();
+});
+document.addEventListener("input", function (e) {
+  var o = e.target.id && document.querySelector('output[for="' + e.target.id + '"]');
+  if (o) o.value = e.target.value;
+});
+</script>
+</body>
+</html>

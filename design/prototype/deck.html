@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+/* Columns area: 4 x 344 + 52 + 4 x 8 gaps = 1460px of the 1462px beside the rail */
+.deck{flex:0 0 1460px;min-height:0;display:flex;flex-direction:column;gap:8px}
+.deck>.banner{flex-shrink:0}
+/* Scrolls sideways when more columns are added. The 1px pad keeps each sheet's hairline ring out of the clip. */
+.cols{flex:1;min-height:0;display:flex;gap:8px;margin:-1px;padding:1px;overflow:auto hidden;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.win[data-state=expired] .cols{opacity:.5;pointer-events:none}
+.xcol{width:344px}
+.xcol .list{overflow-x:hidden}
+
+/* Column header */
+.ch{height:52px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:1px solid var(--rule)}
+.ch>svg.i{width:18px;height:18px;color:var(--ink-2)}
+.ch-t{flex:1;min-width:0;margin-left:2px}
+.ch-t h2{overflow:hidden;font-size:16px;font-weight:700;line-height:20px;letter-spacing:-.01em;white-space:nowrap;text-overflow:ellipsis}
+.ch-t p{overflow:hidden;font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
+.ch .dot{margin:0 3px}
+.win:has([data-overlay=colmenu]:not([hidden])) #colmenu-btn{background:var(--wash);color:var(--ink)}
+
+/* Posts: X's own UI, themed. Long handles truncate before names, as on X. */
+.xp .xh b{flex-shrink:0;max-width:64%}
+.xp .xh .hd{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.xp .xh .tm{flex-shrink:0}
+.xr{margin-top:1px;font-size:15px;line-height:20px;color:var(--ink-3)}
+.xp .chip.kd{display:flex;width:fit-content;margin-top:10px}
+.xp .shot{margin-top:10px;padding:10px 12px;font-size:12px}
+.xp .shot .rp{margin:8px 0 0;padding:0}
+.xp.hover{background:var(--wash)}
+.kd-act{display:flex;justify-content:flex-end;margin-top:8px}
+.cnote{flex-shrink:0;display:flex;align-items:flex-start;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--rule);font-size:12px;line-height:18px;color:var(--ink-3)}
+.cnote svg.i{width:14px;height:14px;margin-top:2px}
+
+/* Column still loading */
+.xcol .status{padding:0 16px;border-bottom:1px solid var(--rule)}
+.skl{flex:1;min-height:0;overflow:hidden}
+.skp{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;padding:14px 16px 18px;border-bottom:1px solid var(--rule)}
+.skp .av-sk{width:40px;height:40px;border-radius:50%}
+.skp .ln-sk{display:flex;flex-direction:column;gap:11px;padding-top:5px}
+
+/* Ghost column */
+.ghost{display:flex;width:52px;flex-shrink:0;border:1px dashed var(--rule-2);border-radius:14px}
+.add-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;border-radius:13px;color:var(--ink-2);font-size:13px;font-weight:600;transition:background-color var(--t),color var(--t)}
+.add-col .pl{display:grid;place-items:center;width:30px;height:30px}
+.add-col .pl svg.i{width:18px;height:18px}
+.add-col .vt{writing-mode:vertical-rl}
+.win .add-col:focus-visible{outline-offset:-4px}
+
+/* Add a column dialog */
+.addcol{width:600px}
+.src-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.src{padding:14px}
+.src-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.src b{display:block;margin-top:10px;font-size:14px;font-weight:700;line-height:20px}
+.src .src-d{display:block;overflow:hidden;font-size:12px;line-height:18px;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
+.need{display:none;min-height:87px;margin-top:20px}
+.addcol:has(#src-foryou:checked,#src-following:checked,#src-mentions:checked) .need-none,
+.addcol:has(#src-list:checked) .need-list,
+.addcol:has(#src-search:checked) .need-search,
+.addcol:has(#src-profile:checked) .need-profile{display:block}
+.q-row{display:flex;align-items:center;gap:8px}
+.q-row .with-ico{flex:1}
+.q-row .seg button{height:34px;padding:0 12px}
+.addcol .check{margin-top:18px}
+.addcol .dlg-f .left{display:flex;align-items:center;gap:8px}
+.addcol .dlg-f .left svg.i{width:14px;height:14px}
+
+/* Column menu, under column 1's menu button (button spans x 370-400, y 51-81) */
+.colmenu{left:152px;top:86px;width:248px}
+.win[data-state=expired] .colmenu{top:142px}
+.mi-2{align-items:flex-start;padding-top:8px;padding-bottom:8px}
+.mi-2 svg.i{margin-top:1px}
+.mi-2 .meta{display:block;margin-left:0}
+.mi.danger,.mi.danger svg.i{color:var(--danger)}
+
+/* Account popover (same as Desk) */
+.acct{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.acct b{display:block;font-size:14px;font-weight:700}
+.acct div span{display:block;font-size:13px;color:var(--ink-3)}
+
+@media (hover:hover){
+  .add-col:hover{background:var(--paper);color:var(--ink)}
+  .mi.danger:hover{background:var(--danger-soft)}
+}
+</style>
+</head>
+<body data-states="default:Default|loading:Loading|expired:Session ended" data-overlays="add:Add column|colmenu:Column menu|account:Account">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <a class="find" href="desk.html#open=palette"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></a>
+    <div class="tbr">
+      <span class="sess" data-unless="expired"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <button type="button" class="sess warn" data-when="expired"><i aria-hidden="true"></i>x.com session ended</button>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <a class="rb" href="desk.html" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></a>
+      <a class="rb" href="deck.html" aria-current="page" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></a>
+      <a class="rb" href="voices.html" aria-label="Voices"><svg class="i"><use href="#i-mic"/></svg></a>
+      <a class="rb" href="sent.html" aria-label="Sent"><svg class="i"><use href="#i-hist"/></svg></a>
+      <span class="sp"></span>
+      <a class="rb" href="settings.html" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+      <button type="button" class="me" data-open="account" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <main class="deck">
+      <h1 class="sr">Deck</h1>
+
+      <div class="banner warn" role="alert" data-when="expired"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Your x.com session ended.</b> Columns are paused until you sign in again.</span><button type="button" class="btn btn-s btn-sm">Sign in to X</button></div>
+
+      <div class="cols">
+
+        <!-- Column 1: For You -->
+        <section class="sheet xcol" aria-labelledby="c1-t">
+          <header class="ch">
+            <svg class="i" aria-hidden="true"><use href="#i-home"/></svg>
+            <div class="ch-t"><h2 id="c1-t">For You</h2><p>@adenaufal</p></div>
+            <span class="tag-x">x.com</span>
+            <span class="dot ok" data-unless="expired" title="Live"><span class="sr">Live</span></span>
+            <span class="dot warn" data-when="expired" title="Paused"><span class="sr">Paused</span></span>
+            <button type="button" class="ib" id="colmenu-btn" data-open="colmenu" aria-haspopup="menu" aria-label="Column menu"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </header>
+          <div class="list">
+            <article class="xp picked">
+              <span class="av m c1" aria-hidden="true">R</span>
+              <div>
+                <p class="xh"><b>Rara Prameswari</b><span class="hd">@rarabuilds</span><span class="tm">· 12m</span></p>
+                <p class="xt">AI reply tools keep failing for one boring reason: they read the post, not the conversation. Here's what that looks like in the wild.</p>
+                <div class="shot" role="img" aria-label="Screenshot: a seven-post thread answered with a generic 'Great point, totally agree' reply four seconds later">
+                  <div class="r"><span class="sa"></span><div><span class="bar"></span><p>We cut onboarding from 9 steps to 3. (1/7)</p></div></div>
+                  <div class="r rp"><span class="sa bot"></span><div><span class="bar" style="width:22%"></span><p>Great point!! Totally agree.</p></div></div>
+                </div>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>18<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>42<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>310<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>12K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp hover">
+              <span class="av m c6" aria-hidden="true">B</span>
+              <div>
+                <p class="xh"><b>Bima Wicaksana</b><span class="hd">@bimawks</span><span class="tm">· 14m</span></p>
+                <p class="xt" lang="id">Small thing that fixed our support inbox: jawab pertanyaannya dulu, baru jelasin konteks. Waktu balas turun dari 9 jam ke 4.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>3<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>1<span class="sr"> repost</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>27<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>1.9K<span class="sr"> views</span></span></p>
+                <div class="kd-act"><a class="btn btn-s btn-sm" href="desk.html" aria-keyshortcuts="R"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Reply with Kotodama<span class="kbd" aria-hidden="true">R</span></a></div>
+              </div>
+            </article>
+            <article class="xp picked">
+              <span class="av m c2" aria-hidden="true">D</span>
+              <div>
+                <p class="xh"><b>Dimas Arya</b><span class="hd">@dimasarya_</span><span class="tm">· 25m</span></p>
+                <p class="xt" lang="id">Lagi bandingin Electron vs Tauri buat app internal. Di Windows RAM-nya ternyata beda tipis.</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>9<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>4<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>61<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>3.2K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c3" aria-hidden="true">A</span>
+              <div>
+                <p class="xh"><b>Ayu Lestari</b><span class="hd">@ayulestari</span><span class="tm">· 41m</span></p>
+                <p class="xt">Design system tip that saved us a week: name tokens for what they do, not how they look. "danger", not "red-600".</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>6<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>22<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>148<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>7.4K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp picked">
+              <span class="av m c3" aria-hidden="true">N</span>
+              <div>
+                <p class="xh"><b>Nadia Putri</b><span class="hd">@nadiaputri</span><span class="tm">· 1h</span></p>
+                <p class="xt">Reply guys aren't the problem. Low-effort replies are. Say one specific thing, or keep scrolling.</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>64<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>51<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>720<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>41K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c5" aria-hidden="true">L</span>
+              <div>
+                <p class="xh"><b>Lukman Hakim</b><span class="hd">@lukmanhkm</span><span class="tm">· 2h</span></p>
+                <p class="xt" lang="id">Akhirnya pindah dari Notion ke file markdown biasa. Search lebih cepat, sync lewat git. Kangen database view sih.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>12<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>3<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>88<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>4.1K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+          </div>
+          <p class="cnote"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Each column is a full x.com page and uses memory. Close the ones you don't read.</p>
+        </section>
+
+        <!-- Column 2: Mentions -->
+        <section class="sheet xcol" aria-labelledby="c2-t">
+          <header class="ch">
+            <svg class="i" aria-hidden="true"><use href="#i-at"/></svg>
+            <div class="ch-t"><h2 id="c2-t">Mentions</h2><p>Replies and tags</p></div>
+            <span class="tag-x">x.com</span>
+            <span class="dot ok" data-unless="expired" title="Live"><span class="sr">Live</span></span>
+            <span class="dot warn" data-when="expired" title="Paused"><span class="sr">Paused</span></span>
+            <button type="button" class="ib" aria-haspopup="menu" aria-label="Column menu"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </header>
+          <div class="list">
+            <article class="xp picked">
+              <span class="av m c5" aria-hidden="true">L</span>
+              <div>
+                <p class="xh"><b>Lukman Hakim</b><span class="hd">@lukmanhkm</span><span class="tm">· 8m</span></p>
+                <p class="xr">Replying to <span class="xblue">@adenaufal</span></p>
+                <p class="xt" lang="id">Bisa baca thread yang campur Indo-Inggris nggak? Timeline gue setengah-setengah.</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="sr">No replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>2<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>86<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp picked">
+              <span class="av m c6" aria-hidden="true">Z</span>
+              <div>
+                <p class="xh"><b>Zhafir</b><span class="hd">@zhafir_dev</span><span class="tm">· 31m</span></p>
+                <p class="xt" lang="id"><span class="xblue">@adenaufal</span> kemarin lo bilang drafting pakai Claude. Haiku cukup buat baca gambar, atau harus Sonnet?</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>1<span class="sr"> reply</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>3<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>210<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c3" aria-hidden="true">A</span>
+              <div>
+                <p class="xh"><b>Ayu Lestari</b><span class="hd">@ayulestari</span><span class="tm">· 1h</span></p>
+                <p class="xr">Replying to <span class="xblue">@adenaufal</span></p>
+                <p class="xt" lang="id">Makasih thread onboarding-nya. Kami potong jadi 3 langkah, signup naik 12% minggu ini.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>1<span class="sr"> reply</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>14<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>620<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c4" aria-hidden="true">F</span>
+              <div>
+                <p class="xh"><b>Fajar Nugraha</b><span class="hd">@fajarnug</span><span class="tm">· 2h</span></p>
+                <p class="xt" lang="id">Indie builder Indonesia yang rajin nulis soal proses, bukan cuma hasil: <span class="xblue">@rarabuilds</span> <span class="xblue">@adenaufal</span> <span class="xblue">@sekarayu</span>. Tambahin dong.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>12<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>8<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>96<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>5.1K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c7" aria-hidden="true">S</span>
+              <div>
+                <p class="xh"><b>Sekar Ayu</b><span class="hd">@sekarayu</span><span class="tm">· 5h</span></p>
+                <p class="xr">Replying to <span class="xblue">@adenaufal</span></p>
+                <p class="xt">Your thread on writing in your own voice finally got me to write mine down. Tiga paragraf, cukup.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="sr">No replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>9<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>480<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c3" aria-hidden="true">N</span>
+              <div>
+                <p class="xh"><b>Nadia Putri</b><span class="hd">@nadiaputri</span><span class="tm">· Oct 29</span></p>
+                <p class="xt" lang="id"><span class="xblue">@adenaufal</span> boleh minta file Figma yang kemarin? Mau dipakai buat workshop design system minggu depan.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>1<span class="sr"> reply</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>2<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>150<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Column 3: List "Indie builders ID" -->
+        <section class="sheet xcol" aria-labelledby="c3-t">
+          <header class="ch">
+            <svg class="i" aria-hidden="true"><use href="#i-list"/></svg>
+            <div class="ch-t"><h2 id="c3-t">Indie builders ID</h2><p>List, 38 members</p></div>
+            <span class="tag-x">x.com</span>
+            <span class="dot ok" data-unless="expired" title="Live"><span class="sr">Live</span></span>
+            <span class="dot warn" data-when="expired" title="Paused"><span class="sr">Paused</span></span>
+            <button type="button" class="ib" aria-haspopup="menu" aria-label="Column menu"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </header>
+          <div class="list">
+            <article class="xp">
+              <span class="av m c6" aria-hidden="true">Z</span>
+              <div>
+                <p class="xh"><b>Zhafir</b><span class="hd">@zhafir_dev</span><span class="tm">· 40m</span></p>
+                <p class="xt" lang="id">Shipped dark mode buat dashboard klien. 3 minggu, 214 token warna, nol regresi visual. Thread soal caranya besok.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>7<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>5<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>88<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>4.6K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp picked">
+              <span class="av m c4" aria-hidden="true">F</span>
+              <div>
+                <p class="xh"><b>Fajar Nugraha</b><span class="hd">@fajarnug</span><span class="tm">· 2h</span></p>
+                <p class="xt" lang="id">1/ Kenapa produk lokal susah dapet 100 user pertama? Thread pendek, dari tiga kali gagal launch.</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>4<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>9<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>57<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>2.8K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp picked">
+              <span class="av m c7" aria-hidden="true">S</span>
+              <div>
+                <p class="xh"><b>Sekar Ayu</b><span class="hd">@sekarayu</span><span class="tm">· 2h</span></p>
+                <p class="xt">Anyone drafting with a local model? Latency still kills it for me past 8B.</p>
+                <span class="chip kd">In your queue</span>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>5<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>1<span class="sr"> repost</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>23<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>1.4K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c2" aria-hidden="true">D</span>
+              <div>
+                <p class="xh"><b>Dimas Arya</b><span class="hd">@dimasarya_</span><span class="tm">· 3h</span></p>
+                <p class="xt" lang="id">MRR update: Rp 18,4 juta. Naik pelan, churn turun ke 2,1%. Boring growth is still growth.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>21<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>6<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>240<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>9.8K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c1" aria-hidden="true">R</span>
+              <div>
+                <p class="xh"><b>Rara Prameswari</b><span class="hd">@rarabuilds</span><span class="tm">· 5h</span></p>
+                <p class="xt" lang="id">Kalau onboarding kamu butuh 9 langkah, masalahnya bukan di onboarding.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>15<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>30<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>205<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>11K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c6" aria-hidden="true">B</span>
+              <div>
+                <p class="xh"><b>Bima Wicaksana</b><span class="hd">@bimawks</span><span class="tm">· 6h</span></p>
+                <p class="xt" lang="id">Hiring: 1 frontend engineer, remote dari mana aja di Indonesia. React, taste, and patience for legacy CSS.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>8<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>19<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>74<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>6.2K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Column 4: Search "reply tools" -->
+        <section class="sheet xcol" aria-labelledby="c4-t">
+          <header class="ch">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+            <div class="ch-t"><h2 id="c4-t">"reply tools"</h2><p>Latest</p></div>
+            <span class="tag-x">x.com</span>
+            <span class="dot ok" data-unless="loading expired" title="Live"><span class="sr">Live</span></span>
+            <span class="dot" data-when="loading" title="Loading"><span class="sr">Loading</span></span>
+            <span class="dot warn" data-when="expired" title="Paused"><span class="sr">Paused</span></span>
+            <button type="button" class="ib" aria-haspopup="menu" aria-label="Column menu"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </header>
+          <div class="list" data-unless="loading">
+            <article class="xp">
+              <span class="av m c3" aria-hidden="true">A</span>
+              <div>
+                <p class="xh"><b>Ayu Lestari</b><span class="hd">@ayulestari</span><span class="tm">· 6m</span></p>
+                <p class="xt" lang="id">Nyobain tiga reply tools minggu ini. Semuanya jago nulis, nggak ada yang baca konteks.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="sr">No replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>4<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>96<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c6" aria-hidden="true">B</span>
+              <div>
+                <p class="xh"><b>Bima Wicaksana</b><span class="hd">@bimawks</span><span class="tm">· 22m</span></p>
+                <p class="xt">Hot take: reply tools that post for you are a ban waiting to happen. Draft, sure. Post, never.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>11<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>6<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>83<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>3.9K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c6" aria-hidden="true">Z</span>
+              <div>
+                <p class="xh"><b>Zhafir</b><span class="hd">@zhafir_dev</span><span class="tm">· 35m</span></p>
+                <p class="xt" lang="id">Bikin reply tools sendiri pakai Claude Haiku. Ternyata biaya baca gambar lebih mahal dari nulis balasannya.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>3<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>2<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>19<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>1.1K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c4" aria-hidden="true">F</span>
+              <div>
+                <p class="xh"><b>Fajar Nugraha</b><span class="hd">@fajarnug</span><span class="tm">· 1h</span></p>
+                <p class="xt" lang="id">Reply tools paling berguna buat gue: yang bilang "jangan balas yang ini".</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>2<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>3<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>41<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>2.2K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c5" aria-hidden="true">L</span>
+              <div>
+                <p class="xh"><b>Lukman Hakim</b><span class="hd">@lukmanhkm</span><span class="tm">· 3h</span></p>
+                <p class="xt" lang="id">Ada reply tools yang ngerti Bahasa Indonesia? Butuh buat tim CS, bukan buat X.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>9<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><span class="sr">No reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>12<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>1.8K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+            <article class="xp">
+              <span class="av m c3" aria-hidden="true">N</span>
+              <div>
+                <p class="xh"><b>Nadia Putri</b><span class="hd">@nadiaputri</span><span class="tm">· 4h</span></p>
+                <p class="xt">Most reply tools optimise for speed. The replies people remember were slow, specific and a little risky.</p>
+                <p class="xa"><span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>18<span class="sr"> replies</span></span><span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg>27<span class="sr"> reposts</span></span><span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>302<span class="sr"> likes</span></span><span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg>15K<span class="sr"> views</span></span></p>
+              </div>
+            </article>
+          </div>
+          <div class="skl" data-when="loading" aria-busy="true">
+            <p class="status" role="status"><span class="spin" aria-hidden="true"></span>Loading x.com…</p>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:46%"></span><span class="sk"></span><span class="sk" style="width:74%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:38%"></span><span class="sk" style="width:96%"></span><span class="sk" style="width:58%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:52%"></span><span class="sk"></span><span class="sk" style="width:84%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:42%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:66%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:48%"></span><span class="sk"></span><span class="sk" style="width:52%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:36%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:78%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:50%"></span><span class="sk"></span><span class="sk" style="width:62%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:40%"></span><span class="sk" style="width:90%"></span><span class="sk" style="width:70%"></span></span></div>
+            <div class="skp" aria-hidden="true"><span class="sk av-sk"></span><span class="ln-sk"><span class="sk" style="width:44%"></span><span class="sk"></span><span class="sk" style="width:56%"></span></span></div>
+          </div>
+        </section>
+
+        <!-- Ghost column -->
+        <div class="ghost">
+          <button type="button" class="add-col" data-open="add" aria-haspopup="dialog"><span class="pl" aria-hidden="true"><svg class="i"><use href="#i-plus"/></svg></span><span class="vt">Add column</span></button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Overlay: add a column -->
+  <div class="overlay" data-overlay="add" hidden>
+    <div class="dialog addcol" role="dialog" aria-modal="true" aria-label="Add a column">
+      <div class="dlg-h"><h2>Add a column</h2><button type="button" class="ib" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-b">
+        <p class="lbl" id="src-l">Show posts from</p>
+        <div class="src-grid" role="radiogroup" aria-labelledby="src-l">
+          <label class="choice src"><input type="radio" name="src" id="src-foryou"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-home"/></svg></span><b>For You</b><span class="src-d">What X recommends</span></label>
+          <label class="choice src"><input type="radio" name="src" id="src-following"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-users"/></svg></span><b>Following</b><span class="src-d">Accounts you follow</span></label>
+          <label class="choice src"><input type="radio" name="src" id="src-mentions"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-at"/></svg></span><b>Mentions</b><span class="src-d">Replies and tags</span></label>
+          <label class="choice src"><input type="radio" name="src" id="src-list"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-list"/></svg></span><b>List</b><span class="src-d">One of your X lists</span></label>
+          <label class="choice src"><input type="radio" name="src" id="src-search" checked><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span><b>Search</b><span class="src-d">Any search on X</span></label>
+          <label class="choice src"><input type="radio" name="src" id="src-profile"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="src-ic" aria-hidden="true"><svg class="i"><use href="#i-user"/></svg></span><b>Profile</b><span class="src-d">One account's posts</span></label>
+        </div>
+
+        <p class="hint need need-none">Nothing else to set for this column.</p>
+        <div class="need need-list">
+          <label class="lbl" for="add-list">List</label>
+          <select class="input" id="add-list"><option>Design systems, 24 members</option><option disabled>Indie builders ID, already open</option></select>
+          <p class="hint">Lists come from your X account. Make new ones on x.com.</p>
+        </div>
+        <div class="need need-search">
+          <label class="lbl" for="add-q">Search X for</label>
+          <div class="q-row">
+            <div class="with-ico"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="add-q" value="reply tools" autofocus></div>
+            <div class="seg" role="group" aria-label="Sort results"><button type="button" aria-pressed="false">Top</button><button type="button" aria-pressed="true">Latest</button></div>
+          </div>
+          <p class="hint">X's search operators work here too, like lang:id or from:rarabuilds.</p>
+        </div>
+        <div class="need need-profile">
+          <label class="lbl" for="add-h">Account</label>
+          <div class="with-ico"><svg class="i" aria-hidden="true"><use href="#i-at"/></svg><input class="input" id="add-h" placeholder="handle"></div>
+          <p class="hint">Tip: add @adenaufal to let Kotodama learn your voice from your own posts.</p>
+        </div>
+
+        <label class="check"><input type="checkbox" checked><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span>Let Kotodama read this column for picks<small>Kotodama reads only what X loads while this column is open. It never scrolls on its own.</small></span></label>
+      </div>
+      <div class="dlg-f"><span class="left"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Each column is a full x.com page and uses memory.</span><button type="button" class="btn btn-s" data-close>Cancel</button><button type="button" class="btn btn-p" data-close><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add column</button></div>
+    </div>
+  </div>
+
+  <!-- Overlay: column menu (For You) -->
+  <div class="overlay clear" data-overlay="colmenu" hidden>
+    <div class="pop colmenu" role="menu" aria-label="For You column">
+      <button type="button" class="mi" role="menuitem" data-close><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>Move right</button>
+      <button type="button" class="mi" role="menuitem" data-close><svg class="i" aria-hidden="true"><use href="#i-retry"/></svg>Refresh</button>
+      <button type="button" class="mi mi-2" role="menuitem" data-close><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><span>Pause Kotodama reading<span class="meta">Kotodama ignores this column</span></span></button>
+      <div class="msep" role="separator"></div>
+      <button type="button" class="mi danger" role="menuitem" data-close><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove column</button>
+    </div>
+  </div>
+
+  <!-- Overlay: account menu (same as Desk) -->
+  <div class="overlay clear" data-overlay="account" hidden>
+    <div class="pop" role="menu" aria-label="Account" style="left:64px;bottom:12px;width:264px">
+      <div class="acct"><span class="av me" aria-hidden="true">A</span><div><b>Ade</b><span>@adenaufal</span></div></div>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Open my profile in Deck</a>
+      <button type="button" class="mi" role="menuitem" disabled><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Add another X account<span class="meta">Later</span></button>
+      <button type="button" class="mi" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out of X</button>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Settings<span class="kbd">Ctrl ,</span></a>
+      <a class="mi" role="menuitem" href="settings.html#section=shortcuts"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts</a>
+    </div>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

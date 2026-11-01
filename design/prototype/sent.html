@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sent · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+.hist{width:460px;flex-shrink:0}
+.det{flex:1}
+.center{display:grid;place-items:center;padding:24px}
+
+/* This week: three plain numbers */
+.wk{flex-shrink:0;padding:12px 18px 14px;border-bottom:1px solid var(--rule)}
+.wk h3{font-size:12px;font-weight:600;line-height:16px;color:var(--ink-3)}
+.wk dl{display:flex;gap:32px;margin:4px 0 0}
+.wk dl>div{display:flex;flex-direction:column-reverse}
+.wk dt{font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap}
+.wk dd{margin:0;font-size:18px;font-weight:700;line-height:24px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wk dd small{font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink-2)}
+
+/* Filters */
+.tools{flex-shrink:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px}
+.tools .with-ico{flex:1;min-width:0}
+.tools .input{height:30px;font-size:13px;-webkit-appearance:none;appearance:none}
+
+/* Entries */
+.grp{position:sticky;top:0;z-index:1;display:flex;align-items:center;height:34px;padding:0 18px;background:var(--paper);font-size:12px;font-weight:600;color:var(--ink-3)}
+.item+.grp{box-shadow:inset 0 1px 0 var(--rule)}
+.tx{display:block;margin-top:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:19px;color:var(--ink-2)}
+.my{display:flex;gap:7px;margin-top:6px;font-size:14px;line-height:20px;color:var(--ink)}
+.my svg.i{width:14px;height:14px;margin-top:3px;color:var(--ink-3)}
+.my>span{display:-webkit-box;min-width:0;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st{display:flex;align-items:center;gap:12px;margin-top:7px;font-size:12px;line-height:18px;color:var(--ink-3);white-space:nowrap}
+.st>span{display:inline-flex;align-items:center;gap:5px}
+.st svg.i{width:12px;height:12px}
+.st .lab{gap:6px;font-weight:600}
+.st .lab.ok{color:var(--leaf)}
+.st .lab.warn{color:var(--amber)}
+.st .eng{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* Footer */
+.ft{flex-shrink:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 8px 0 18px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+.ft>span{display:inline-flex;align-items:center;gap:6px}
+.ft>span svg.i{width:14px;height:14px}
+.ft .btn{margin-left:auto}
+
+/* Selected reply */
+.stl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--leaf);white-space:nowrap}
+.det .read{padding-bottom:40px}
+.pm{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13px;line-height:20px;color:var(--ink-3)}
+.pm svg.i{width:14px;height:14px;color:var(--leaf)}
+
+/* Clear history dialog */
+.confirm{width:480px}
+.confirm .dlg-b>p{font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.confirm .banner{margin-top:14px}
+
+/* Account popover */
+.acct{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.acct b{display:block;font-size:14px;font-weight:700}
+.acct div>span{display:block;font-size:13px;color:var(--ink-3)}
+</style>
+</head>
+<body data-states="default:Default|empty:Nothing sent yet" data-overlays="clear:Clear history">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <a class="find" href="desk.html#open=palette"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></a>
+    <div class="tbr">
+      <span class="sess"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <a class="rb" href="desk.html" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></a>
+      <a class="rb" href="deck.html" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></a>
+      <a class="rb" href="voices.html" aria-label="Voices"><svg class="i"><use href="#i-mic"/></svg></a>
+      <a class="rb" href="sent.html" aria-current="page" aria-label="Sent"><svg class="i"><use href="#i-hist"/></svg></a>
+      <span class="sp"></span>
+      <a class="rb" href="settings.html" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+      <button type="button" class="me" data-open="account" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <!-- History -->
+    <section class="sheet hist" aria-label="Sent">
+      <header class="sh">
+        <h2>Sent</h2><span class="ct" data-unless="empty">191</span><span class="ct" data-when="empty">0</span>
+      </header>
+
+      <section class="wk" aria-labelledby="wk-h" data-unless="empty">
+        <h3 id="wk-h">This week</h3>
+        <dl>
+          <div><dt>Replies posted</dt><dd>23</dd></div>
+          <div><dt>Drafts not used</dt><dd>4</dd></div>
+          <div><dt>Median open-to-post</dt><dd>2 <small>min</small></dd></div>
+        </dl>
+      </section>
+
+      <div class="tools" data-unless="empty">
+        <div class="seg" role="group" aria-label="Filter by status"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Posted</button><button type="button" aria-pressed="false">Not posted</button></div>
+        <div class="with-ico"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search replies" aria-label="Search sent replies"></div>
+      </div>
+
+      <div class="list" data-unless="empty">
+        <h3 class="grp">Today</h3>
+        <button type="button" class="item" aria-current="true">
+          <span class="av c1" aria-hidden="true">R</span>
+          <span>
+            <span class="nm"><b>Rara Prameswari</b><time datetime="2026-10-31T10:04">10:04</time></span>
+            <span class="tx">AI reply tools keep failing for one boring reason: they read the post, not the conversation.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span><span class="sr">Your reply: </span>Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</span></span>
+            <span class="st"><span class="lab ok"><span class="dot ok" aria-hidden="true"></span>Posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Builder voice</span><span class="eng">12 likes, 2 replies</span></span>
+          </span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c7" aria-hidden="true">S</span>
+          <span>
+            <span class="nm"><b>Sekar Ayu</b><time datetime="2026-10-31T09:12">09:12</time></span>
+            <span class="tx" lang="id">Gimana cara kalian nolak klien tanpa ngerusak hubungan? Lagi kebanyakan kerjaan nih.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span lang="id"><span class="sr" lang="en">Your reply: </span>Bilang jujur jadwalnya penuh sampai bulan depan, terus kasih satu nama yang bisa bantu. Sejauh ini belum ada yang marah.</span></span>
+            <span class="st"><span class="lab warn"><span class="dot warn" aria-hidden="true"></span>Inserted, not posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Santai ID</span></span>
+          </span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c6" aria-hidden="true">Z</span>
+          <span>
+            <span class="nm"><b>Zhafir</b><time datetime="2026-10-31T07:58">07:58</time></span>
+            <span class="tx">Shipping a Windows build of our Electron app this week. Code signing is the part nobody warns you about.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span><span class="sr">Your reply: </span>Start the certificate on day one. Issuing it is quick; the company check took us nine days.</span></span>
+            <span class="st"><span class="lab"><span class="dot" aria-hidden="true"></span>Drafted only</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Builder voice</span></span>
+          </span>
+        </button>
+
+        <h3 class="grp">Yesterday</h3>
+        <button type="button" class="item">
+          <span class="av c3" aria-hidden="true">N</span>
+          <span>
+            <span class="nm"><b>Nadia Putri</b><time datetime="2026-10-30T21:40">21:40</time></span>
+            <span class="tx">Design systems die when only the design team can change them. Who owns yours?</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span><span class="sr">Your reply: </span>Ours lives in the repo. Anyone can open a pull request; two people can merge. It's been calm for a year.</span></span>
+            <span class="st"><span class="lab ok"><span class="dot ok" aria-hidden="true"></span>Posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Builder voice</span><span class="eng">31 likes, 4 replies</span></span>
+          </span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c4" aria-hidden="true">F</span>
+          <span>
+            <span class="nm"><b>Fajar Nugraha</b><time datetime="2026-10-30T16:12">16:12</time></span>
+            <span class="tx" lang="id">Founder lokal: berapa lama sampai kalian berani naikin harga pertama kali?</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span lang="id"><span class="sr" lang="en">Your reply: </span>Delapan bulan, dan harusnya lebih cepat. Yang berhenti langganan cuma dua orang, dua-duanya memang jarang pakai.</span></span>
+            <span class="st"><span class="lab ok"><span class="dot ok" aria-hidden="true"></span>Posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Santai ID</span><span class="eng">18 likes, 3 replies</span></span>
+          </span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c5" aria-hidden="true">L</span>
+          <span>
+            <span class="nm"><b>Lukman Hakim</b><time datetime="2026-10-30T11:05">11:05</time></span>
+            <span class="tx" lang="id">Akhirnya pindah dari Notion ke markdown biasa buat catatan tim. Search-nya jauh lebih cepat.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span lang="id"><span class="sr" lang="en">Your reply: </span>Sama. Yang bikin kami bertahan: satu folder per proyek, dan README yang selalu jadi pintu masuk.</span></span>
+            <span class="st"><span class="lab ok"><span class="dot ok" aria-hidden="true"></span>Posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Builder voice</span><span class="eng">5 likes, 1 reply</span></span>
+          </span>
+        </button>
+
+        <h3 class="grp">Earlier this week</h3>
+        <button type="button" class="item">
+          <span class="av c6" aria-hidden="true">B</span>
+          <span>
+            <span class="nm"><b>Bima Wicaksana</b><time datetime="2026-10-29">Thu</time></span>
+            <span class="tx" lang="id">Tim kami buka posisi frontend engineer, remote dari mana saja di Indonesia. Kirim portofolio lewat DM.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span lang="id"><span class="sr" lang="en">Your reply: </span>Terima kasih infonya, Mas Bima. Sudah saya teruskan ke dua rekan yang sedang mencari posisi remote.</span></span>
+            <span class="st"><span class="lab warn"><span class="dot warn" aria-hidden="true"></span>Inserted, not posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Kantor formal</span></span>
+          </span>
+        </button>
+        <button type="button" class="item">
+          <span class="av c2" aria-hidden="true">D</span>
+          <span>
+            <span class="nm"><b>Dimas Arya</b><time datetime="2026-10-27">Tue</time></span>
+            <span class="tx">Is anyone still writing release notes by hand? Ours take longer than the release.</span>
+            <span class="my"><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span><span class="sr">Your reply: </span>We let the commits write the first draft, then cut it in half by hand. The cutting is the part people read.</span></span>
+            <span class="st"><span class="lab ok"><span class="dot ok" aria-hidden="true"></span>Posted</span><span><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="sr">Voice: </span>Builder voice</span><span class="eng">6 likes</span></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="body center" data-when="empty">
+        <div class="empty">
+          <span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-hist"/></svg></span>
+          <h3>Nothing sent yet</h3>
+          <p>Replies you insert into X show up here, with the conversation they belong to.</p>
+          <div class="acts"><a class="btn btn-p" href="desk.html"><svg class="i" aria-hidden="true"><use href="#i-desk"/></svg>Open Desk</a></div>
+        </div>
+      </div>
+
+      <footer class="ft" data-unless="empty">
+        <span><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>Stored on this PC only</span>
+        <button type="button" class="btn btn-g btn-sm" data-open="clear"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Clear history</button>
+      </footer>
+    </section>
+
+    <!-- Selected reply, read-only -->
+    <section class="sheet det" aria-label="Conversation">
+      <header class="sh">
+        <h2 data-unless="empty">Reply to @rarabuilds</h2>
+        <h2 data-when="empty">Conversation</h2>
+        <span class="stl" data-unless="empty"><span class="dot ok" aria-hidden="true"></span>Posted</span>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-g" data-unless="empty"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy reply</button>
+        <button type="button" class="btn btn-s" data-unless="empty"><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg>Open on X</button>
+        <a class="btn btn-p" href="desk.html" data-unless="empty"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Draft a follow-up</a>
+      </header>
+
+      <div class="scroll" data-unless="empty">
+        <div class="read">
+          <div class="thread">
+            <div class="post earlier">
+              <div class="gut"><span class="face" aria-hidden="true"><span class="av s c1">R</span><span class="av s c6">B</span></span><span class="ln"></span></div>
+              <button type="button">2 earlier posts in this thread</button>
+            </div>
+
+            <article class="post">
+              <div class="gut"><span class="av l c1" aria-hidden="true">R</span><span class="ln to-next"></span></div>
+              <div>
+                <p class="p-h"><b>Rara Prameswari</b><span>@rarabuilds</span><time datetime="2026-10-31T09:52">2h</time></p>
+                <p class="p-t">AI reply tools keep failing for one boring reason: <span class="mk" data-anchor="claim" style="--d:80ms">they read the post, not the conversation</span>. Here's what that looks like in the wild.</p>
+                <div class="shot" role="img" aria-label="Screenshot: a detailed seven-post thread, answered with a generic 'Great point, totally agree' reply four seconds later">
+                  <div class="r"><span class="sa"></span><div><span class="bar"></span><p>We cut onboarding from 9 steps to 3. Every step we killed, and why it was safe to kill it. (1/7)</p></div></div>
+                  <div class="r rp"><span class="sa bot"></span><div><span class="bar" style="width:22%"></span><p>Great point!! Totally agree, this is so insightful.</p><span class="meta">Replied 4 seconds after the post went up</span></div></div>
+                </div>
+                <p class="stats">
+                  <span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><b>37</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><b>76</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b>590</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg><b>21K</b></span>
+                </p>
+              </div>
+            </article>
+
+            <article class="post mine" aria-label="Your reply, posted">
+              <div class="gut"><span class="av l me" aria-hidden="true">A</span></div>
+              <div>
+                <p class="p-h"><b>You</b><span>@adenaufal</span><time datetime="2026-10-31T10:04">2h</time></p>
+                <p class="p-t">Agreed. The last post is usually the least informative part of a thread. What worked for us: read the whole thread and the screenshots first, show that reading, then draft. Wrong reading, wrong reply.</p>
+                <p class="stats" data-anchor="landed">
+                  <span><svg class="i" aria-hidden="true"><use href="#i-reply"/></svg><span class="mk" style="--d:240ms"><b>2</b> replies</span></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-rt"/></svg><b>1</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><b>12</b></span>
+                  <span><svg class="i" aria-hidden="true"><use href="#i-views"/></svg><b>1.9K</b></span>
+                </p>
+                <p class="pm"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg>Posted 2 hours ago from Kotodama. Voice: <a class="link" href="voices.html">Builder voice</a></p>
+              </div>
+            </article>
+          </div>
+
+          <aside class="notes" aria-label="Kotodama's reading">
+            <p class="nh"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Kotodama's reading</p>
+            <p class="note" data-for="claim"><b>What you were answering</b>Her point: reply tools answer the last post and miss the thread around it.</p>
+            <p class="note" data-for="landed"><b>How it landed</b>12 likes and 2 replies when you last opened it. Nadia replied: "this is the way".</p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="body center" data-when="empty">
+        <div class="empty">
+          <span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span>
+          <h3>Each reply opens here</h3>
+          <p>You'll see the whole conversation, Kotodama's reading in the margin, and how your reply did on X when you last opened it.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay: clear history -->
+  <div class="overlay" data-overlay="clear" hidden>
+    <div class="dialog confirm" role="dialog" aria-modal="true" aria-label="Clear reply history?">
+      <div class="dlg-h"><h2>Clear reply history?</h2><button type="button" class="ib" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-b">
+        <p>This deletes the 191 replies Kotodama keeps on this PC, with their drafts and the conversations they belong to. Your voices and settings stay.</p>
+        <div class="banner"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span><b>Nothing on X changes.</b> Replies you posted stay on your X profile.</span></div>
+      </div>
+      <div class="dlg-f"><span class="left">You can't undo this.</span><button type="button" class="btn btn-s" data-close>Cancel</button><button type="button" class="btn btn-d" data-close><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Clear history</button></div>
+    </div>
+  </div>
+
+  <!-- Overlay: account menu (shared shell, opened from the rail avatar) -->
+  <div class="overlay clear" data-overlay="account" hidden>
+    <div class="pop" role="menu" aria-label="Account" style="left:64px;bottom:12px;width:264px">
+      <div class="acct"><span class="av me" aria-hidden="true">A</span><div><b>Ade</b><span>@adenaufal</span></div></div>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="deck.html"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Open my profile in Deck</a>
+      <button type="button" class="mi" role="menuitem" disabled><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Add another X account<span class="meta">Later</span></button>
+      <button type="button" class="mi" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out of X</button>
+      <div class="msep"></div>
+      <a class="mi" role="menuitem" href="settings.html"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Settings<span class="kbd">Ctrl ,</span></a>
+      <a class="mi" role="menuitem" href="settings.html#section=shortcuts"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts</a>
+    </div>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

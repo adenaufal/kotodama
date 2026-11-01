@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+body{background:var(--mist)}
+.map{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
+.map header{display:flex;align-items:flex-start;gap:16px}
+.map header .logo{width:36px;height:36px;color:var(--sakura)}
+.map h1{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.map .lede{max-width:720px}
+.rules-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px;padding:20px 0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+.rules-row b{display:block;font-size:14px;font-weight:700}
+.rules-row span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;margin-top:36px}
+.scr{display:flex;flex-direction:column;gap:10px}
+.scr .shot-link{display:block;overflow:hidden;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--rule-2);aspect-ratio:1536/864;transition:box-shadow var(--t)}
+.scr .shot-link img{display:block;width:100%;height:100%;object-fit:cover}
+.scr h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.scr p{font-size:14px;line-height:1.5;color:var(--ink-2)}
+.scr .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.scr .links span{color:var(--ink-3)}
+.flows{margin-top:44px}
+.flows ol{margin-top:12px;display:grid;gap:10px;counter-reset:f}
+.flows li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--rule-2);font-size:14px;line-height:1.5}
+.flows li b{font-weight:700}
+.flows li span{color:var(--ink-2)}
+@media (hover:hover){.scr .shot-link:hover{box-shadow:0 0 0 2px var(--ink)}}
+</style>
+</head>
+<body>
+<main class="map">
+  <header>
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <div>
+      <h1>Kotodama Desktop prototype</h1>
+      <p class="lede">Every screen the Windows app is expected to have, in the light "Desk" design. Click a screen to open it, then use the dark bar on top to switch states and open dialogs. Spec and rules live in <a class="link" href="SCREENS.md">SCREENS.md</a>.</p>
+    </div>
+  </header>
+
+  <div class="rules-row">
+    <div><b>Never posts</b><span>Every draft ends in X's own reply box. You press Reply.</span></div>
+    <div><b>Reads only what you open</b><span>Kotodama never scrolls, browses or calls X by itself.</span></div>
+    <div><b>Pink is Kotodama's voice</b><span>Highlights, margin notes and reason ticks. Everything else is ink on paper.</span></div>
+  </div>
+
+  <section class="screens" aria-label="Screens">
+    <article class="scr">
+      <a class="shot-link" href="onboarding.html"><img src="shots/onboarding-welcome.png" alt="Onboarding, welcome step"></a>
+      <h2>Onboarding</h2>
+      <p>First run, six steps: welcome, sign in to X, choose your AI, your voice, where to look, ready.</p>
+      <p class="links"><span>States</span><a class="link" href="onboarding.html#state=x">Sign in to X</a><a class="link" href="onboarding.html#state=ai">AI</a><a class="link" href="onboarding.html#state=voice">Voice</a><a class="link" href="onboarding.html#state=sources">Sources</a><a class="link" href="onboarding.html#state=done">Done</a></p>
+    </article>
+    <article class="scr">
+      <a class="shot-link" href="desk.html"><img src="shots/desk-default.png" alt="Desk with a conversation open and a draft ready"></a>
+      <h2>Desk</h2>
+      <p>The default view: posts worth a reply, the conversation read like a page, Kotodama's reading in the margin, your reply in place.</p>
+      <p class="links"><span>States</span><a class="link" href="desk.html#state=reading">Reading</a><a class="link" href="desk.html#state=drafting">Drafting</a><a class="link" href="desk.html#state=idle">Nothing open</a><a class="link" href="desk.html#state=empty">Caught up</a><a class="link" href="desk.html#state=problems">Problems</a><span>Open</span><a class="link" href="desk.html#open=insert">Insert into X</a><a class="link" href="desk.html#open=palette">Command palette</a><a class="link" href="desk.html#open=rules">Queue rules</a></p>
+    </article>
+    <article class="scr">
+      <a class="shot-link" href="deck.html"><img src="shots/deck-default.png" alt="Deck with four x.com columns"></a>
+      <h2>Deck</h2>
+      <p>TweetDeck-style columns. Each column is a live x.com page; posts Kotodama picked carry its mark.</p>
+      <p class="links"><span>States</span><a class="link" href="deck.html#state=loading">Loading</a><a class="link" href="deck.html#state=expired">Session ended</a><span>Open</span><a class="link" href="deck.html#open=add">Add column</a><a class="link" href="deck.html#open=colmenu">Column menu</a></p>
+    </article>
+    <article class="scr">
+      <a class="shot-link" href="voices.html"><img src="shots/voices-default.png" alt="Brand voice editor"></a>
+      <h2>Voices</h2>
+      <p>Brand voices: who's talking, tone, phrases to lean on and never say, examples, and a try-it box.</p>
+      <p class="links"><span>States</span><a class="link" href="voices.html#state=new">New voice</a><a class="link" href="voices.html#state=learning">Learn from my posts</a><span>Open</span><a class="link" href="voices.html#open=delete">Delete</a></p>
+    </article>
+    <article class="scr">
+      <a class="shot-link" href="sent.html"><img src="shots/sent-default.png" alt="Sent replies history"></a>
+      <h2>Sent</h2>
+      <p>Every reply you posted, inserted or only drafted, with the conversation it belongs to.</p>
+      <p class="links"><span>States</span><a class="link" href="sent.html#state=empty">Nothing sent yet</a><span>Open</span><a class="link" href="sent.html#open=clear">Clear history</a></p>
+    </article>
+    <article class="scr">
+      <a class="shot-link" href="settings.html"><img src="shots/settings-general.png" alt="Settings, general section"></a>
+      <h2>Settings</h2>
+      <p>General, AI, X account, queue rules, shortcuts, privacy and about.</p>
+      <p class="links"><span>Sections</span><a class="link" href="settings.html#section=ai">AI</a><a class="link" href="settings.html#section=x">X account</a><a class="link" href="settings.html#section=queue">Queue</a><a class="link" href="settings.html#section=shortcuts">Shortcuts</a><a class="link" href="settings.html#section=privacy">Privacy</a><a class="link" href="settings.html#section=about">About</a></p>
+    </article>
+  </section>
+
+  <section class="flows" aria-label="Flows">
+    <h2 class="h2">Flows</h2>
+    <ol>
+      <li><b>First run</b><span>Onboarding: welcome, sign in to X, AI and key, voice, sources, done. Then Desk.</span></li>
+      <li><b>Daily loop</b><span>Desk: pick a post (J/K), read Kotodama's notes, say what you want, Draft replies, flip drafts, Insert into X, press Reply in X. A toast confirms, and the reply moves to Sent.</span></li>
+      <li><b>Browsing</b><span>Deck: read X columns as usual. Posts Kotodama picked show "Reply with Kotodama", which opens them in Desk.</span></li>
+      <li><b>Recovery</b><span>Session ended: the title bar turns amber, then a banner leads to Sign in to X. Key rejected: a banner leads to Settings → AI. Image unreadable: drafting continues on text, and a note says so.</span></li>
+    </ol>
+  </section>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Kotodama prototype</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+/* One sheet: section nav (232px) on the left, a 640px column in a scrolling pane on the right */
+.set{flex:1}
+.set .sh{padding-right:18px}
+.split{grid-template-rows:minmax(0,1fr)}
+.snav [aria-current] svg.i{color:var(--ink)}
+.pane{position:relative;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;scrollbar-gutter:stable}
+
+/* Rows */
+.rows{margin-top:20px;border-top:1px solid var(--rule)}
+.rt>label{display:block;font-size:14px;font-weight:600}
+.row .rc .input{width:240px}
+.row.stack{flex-direction:column;align-items:stretch;gap:12px}
+.row.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.gt{font-size:14px;font-weight:600}
+.gd{margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+.checks{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.okh{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--leaf)}
+.okh svg.i{width:15px;height:15px}
+.rt .okh{display:flex;font-size:14px}
+.fine{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.fine svg.i{width:15px;height:15px;margin-top:2px;color:var(--ink-3)}
+
+/* Segmented options that aren't available yet */
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg button:disabled,.seg button:disabled:hover{color:var(--ink-3)}
+.seg button:disabled:active{transform:none}
+.seg button:disabled *{pointer-events:none}
+.seg .dim{opacity:.6}
+.soon{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--rule-2);font-size:12px;font-weight:600;color:var(--ink-3)}
+
+/* AI */
+.prov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pi{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--wash);color:var(--ink-2)}
+.pi svg.i{width:18px;height:18px}
+.choice b{display:block;margin-top:12px;font-size:14px;font-weight:600}
+.choice small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-3)}
+.keyline{display:flex;align-items:center;gap:8px}
+.keyline .input{width:236px;flex:none}
+.keyline .btn{height:38px}
+.keyline .okh{margin-left:6px}
+.stat{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.stat b{font-size:14px;font-weight:700;color:var(--ink)}
+
+/* X account */
+.acct-card{display:flex;align-items:center;gap:14px;margin-top:24px;padding:16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule-2)}
+.acct-card .av{margin:0}
+.who{flex:1;min-width:0}
+.who-n{display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px}
+.who-n b{font-weight:700}
+.who-n .h{font-size:14px;color:var(--ink-3)}
+.who-s{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13px;color:var(--ink-2)}
+.does{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.does li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:20px;color:var(--ink-2)}
+.does li svg.i{margin-top:2px}
+.does b{font-weight:600;color:var(--ink)}
+.does .yes{color:var(--leaf)}
+.does .no{color:var(--ink-3)}
+.banner.multi{align-items:flex-start;padding:12px 14px}
+.banner.multi>svg.i{margin-top:2px}
+
+/* Shortcuts */
+.keys{width:100%;margin-top:20px;border-collapse:collapse}
+.keys th,.keys td{padding:9px 0;font-size:14px;font-weight:400;line-height:20px;text-align:left}
+.keys td{padding-left:16px;text-align:right;white-space:nowrap}
+.keys tr+tr>*{border-top:1px solid var(--rule)}
+.keys th[scope=rowgroup]{padding:24px 0 8px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.keys tbody:first-child th[scope=rowgroup]{padding-top:4px}
+.keys .kbd{vertical-align:middle;font-family:var(--font)}
+.keys .kbd+.kbd{margin-left:4px}
+.ks{margin:0 6px;font-size:12px;color:var(--ink-3);vertical-align:middle}
+
+/* Privacy */
+.leaves{margin-top:24px;padding:16px 18px 18px;border-radius:12px;background:var(--wash)}
+.leaves h4{font-size:14px;font-weight:700}
+.leaves p{margin-top:6px;font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+
+/* About */
+.about{display:flex;align-items:center;gap:16px}
+.about .logo{width:48px;height:48px;flex-shrink:0;color:var(--sakura)}
+.about .lede{margin-top:4px}
+.alt{font-size:12px;font-weight:600;color:var(--ink-3)}
+.links{display:flex;gap:24px;font-size:14px}
+.links a{display:inline-flex;align-items:center;gap:6px}
+.links svg.i{width:14px;height:14px;color:var(--ink-3)}
+.made{margin-top:24px;font-size:13px;color:var(--ink-3)}
+
+/* Sign out dialog */
+.confirm{width:440px}
+.confirm .dlg-b p{font-size:14px;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.confirm .dlg-b p+p{margin-top:10px}
+
+@media (hover:hover){
+  .chip .x:hover{background:var(--wash-2);color:var(--ink)}
+  .links a:hover svg.i{color:var(--ink)}
+}
+</style>
+</head>
+<body data-states="default:Default" data-overlays="signout:Sign out of X">
+<div class="stage">
+<div class="win">
+  <header class="tb">
+    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Kotodama</b><span class="jp" lang="ja">言霊</span></div>
+    <a class="find" href="desk.html#open=palette"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search X, or jump to a post<span class="kbd">Ctrl K</span></a>
+    <div class="tbr">
+      <span class="sess"><i aria-hidden="true"></i>x.com as @adenaufal</span>
+      <div class="wcs">
+        <button type="button" class="wc" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5.5h10"/></svg></button>
+        <button type="button" class="wc" aria-label="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="wc x" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="rail" aria-label="Views">
+      <a class="rb" href="desk.html" aria-label="Desk"><svg class="i"><use href="#i-desk"/></svg></a>
+      <a class="rb" href="deck.html" aria-label="Deck"><svg class="i"><use href="#i-cols"/></svg></a>
+      <a class="rb" href="voices.html" aria-label="Voices"><svg class="i"><use href="#i-mic"/></svg></a>
+      <a class="rb" href="sent.html" aria-label="Sent"><svg class="i"><use href="#i-hist"/></svg></a>
+      <span class="sp"></span>
+      <a class="rb" href="settings.html" aria-current="page" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></a>
+      <button type="button" class="me" aria-label="Account @adenaufal">A</button>
+    </nav>
+
+    <section class="sheet set" aria-label="Settings">
+      <header class="sh"><h2>Settings</h2><span class="grow"></span><span class="ct">Changes save as you make them</span></header>
+      <div class="split">
+        <nav class="snav" data-nav-group aria-label="Settings sections">
+          <button type="button" data-nav="general" aria-current="true"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>General</button>
+          <button type="button" data-nav="ai"><svg class="i" aria-hidden="true"><use href="#i-cpu"/></svg>AI</button>
+          <button type="button" data-nav="x"><svg class="i" aria-hidden="true"><use href="#i-at"/></svg>X account</button>
+          <button type="button" data-nav="queue"><svg class="i" aria-hidden="true"><use href="#i-filter"/></svg>Queue</button>
+          <button type="button" data-nav="shortcuts"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Shortcuts</button>
+          <button type="button" data-nav="privacy"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Privacy and data</button>
+          <button type="button" data-nav="about"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>About</button>
+        </nav>
+
+        <div class="pane">
+          <!-- General -->
+          <section class="col-text" data-section="general" aria-labelledby="h-general">
+            <h3 class="h1" id="h-general">General</h3>
+            <p class="lede">How Kotodama starts and looks on this PC.</p>
+            <div class="rows">
+              <div class="row">
+                <div class="rt"><b id="g-start">Start with Windows</b><span id="g-start-d">Opens Kotodama, minimized, when you sign in to Windows.</span></div>
+                <div class="rc"><label class="switch"><input type="checkbox" role="switch" checked aria-labelledby="g-start" aria-describedby="g-start-d"><span class="track"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="g-open">Open on</b><span>The view you see first when Kotodama opens.</span></div>
+                <div class="rc"><div class="seg" role="group" aria-labelledby="g-open"><button type="button" aria-pressed="true">Desk</button><button type="button" aria-pressed="false">Deck</button></div></div>
+              </div>
+              <div class="row">
+                <div class="rt"><label for="g-lang">App language</label><span id="g-lang-d">Menus and labels. Each voice sets the language of its own drafts.</span></div>
+                <div class="rc"><select class="input" id="g-lang" aria-describedby="g-lang-d"><option selected>English</option><option lang="id">Bahasa Indonesia</option></select></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="g-theme">Theme</b><span>Light only for now.</span></div>
+                <div class="rc"><div class="seg" role="group" aria-labelledby="g-theme"><button type="button" aria-pressed="true">Light</button><button type="button" aria-pressed="false" disabled><span class="dim">Match Windows</span><span class="soon">Later</span></button><button type="button" aria-pressed="false" disabled><span class="dim">Dark</span><span class="soon">Later</span></button></div></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="g-density">Density</b><span>Compact fits more posts in the queue and in Deck columns.</span></div>
+                <div class="rc"><div class="seg" role="group" aria-labelledby="g-density"><button type="button" aria-pressed="true">Comfortable</button><button type="button" aria-pressed="false">Compact</button></div></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="g-motion">Reduce motion</b><span id="g-motion-d">Stops highlights and dialogs from animating. Always on when Windows animations are off.</span></div>
+                <div class="rc"><label class="switch"><input type="checkbox" role="switch" aria-labelledby="g-motion" aria-describedby="g-motion-d"><span class="track"></span></label></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- AI -->
+          <section class="col-text" data-section="ai" aria-labelledby="h-ai" hidden>
+            <h3 class="h1" id="h-ai">AI</h3>
+            <p class="lede">Kotodama works with your own API key, so you pay your provider directly.</p>
+            <div class="rows">
+              <div class="row stack">
+                <div class="rt"><b id="ai-prov">Provider</b><span>Reads the posts you open and writes your drafts.</span></div>
+                <div class="prov" role="radiogroup" aria-labelledby="ai-prov">
+                  <label class="choice"><input type="radio" name="provider" value="openai"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="pi" aria-hidden="true"><svg class="i"><use href="#i-cpu"/></svg></span><b>OpenAI</b><small>GPT-5 and GPT-4o models</small></label>
+                  <label class="choice"><input type="radio" name="provider" value="gemini"><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="pi" aria-hidden="true"><svg class="i"><use href="#i-globe"/></svg></span><b>Google Gemini</b><small>Gemini 2.5 Flash and Pro</small></label>
+                  <label class="choice"><input type="radio" name="provider" value="claude" checked><span class="tick" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="pi" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></span><b>Anthropic Claude</b><small>Sonnet, Opus and Haiku</small></label>
+                </div>
+              </div>
+              <div class="row stack">
+                <div class="rt"><label for="ai-key">Anthropic API key</label><span id="ai-key-d">From console.anthropic.com. Kotodama only shows the last four characters.</span></div>
+                <div class="keyline">
+                  <input class="input mono" id="ai-key" value="sk-ant-••••••••••••3f9a" readonly aria-describedby="ai-key-d ai-key-ok">
+                  <button type="button" class="btn btn-s" aria-label="Replace API key">Replace</button>
+                  <button type="button" class="btn btn-s">Test key</button>
+                  <p class="okh" id="ai-key-ok"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg>Key works</p>
+                </div>
+                <p class="fine"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>Stored with Windows protection (DPAPI) on this PC. Only the text and images of posts you open are sent to Anthropic.</span></p>
+              </div>
+              <div class="row">
+                <div class="rt"><label for="ai-write">Writing model</label><span id="ai-write-d">Writes your drafts. Sonnet balances quality and cost.</span></div>
+                <div class="rc"><select class="input mono" id="ai-write" aria-describedby="ai-write-d"><option selected>claude-sonnet-5</option><option>claude-opus-5</option><option>claude-haiku-4-5</option></select></div>
+              </div>
+              <div class="row">
+                <div class="rt"><label for="ai-read">Reading model</label><span id="ai-read-d">Used to read images. Cheap and fast.</span></div>
+                <div class="rc"><select class="input mono" id="ai-read" aria-describedby="ai-read-d"><option selected>claude-haiku-4-5</option><option>claude-sonnet-5</option></select></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b>Usage</b><span>Counted on this PC. Anthropic bills your account directly.</span></div>
+                <div class="rc"><p class="stat">Requests this month: <b class="tnum">412</b></p></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- X account -->
+          <section class="col-text" data-section="x" aria-labelledby="h-x" hidden>
+            <h3 class="h1" id="h-x">X account</h3>
+            <p class="lede">Kotodama works inside your own x.com session. You sign in to X itself, so your password goes to X, not to Kotodama.</p>
+            <div class="acct-card">
+              <span class="av l me" aria-hidden="true">A</span>
+              <div class="who">
+                <p class="who-n"><b>Ade</b><span class="h">@adenaufal</span><span class="tag-x">x.com</span></p>
+                <p class="who-s"><span class="dot ok" aria-hidden="true"></span>Session healthy, checked 2 minutes ago</p>
+              </div>
+              <button type="button" class="btn btn-s" data-open="signout"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out of X</button>
+            </div>
+            <h4 class="h2 mt-32">What Kotodama does with your X session</h4>
+            <ul class="does">
+              <li><svg class="i yes" aria-hidden="true"><use href="#i-check"/></svg><span><b>Reads posts X loads in your open columns,</b> and the conversations you open in Desk.</span></li>
+              <li><svg class="i yes" aria-hidden="true"><use href="#i-check"/></svg><span><b>Puts drafts in X's reply box.</b> You check them there and press Reply yourself.</span></li>
+              <li><svg class="i no" aria-hidden="true"><use href="#i-x"/></svg><span><b>Never posts or presses Reply.</b> Every reply goes out from X's own composer.</span></li>
+              <li><svg class="i no" aria-hidden="true"><use href="#i-x"/></svg><span><b>Never scrolls or browses by itself.</b> If you don't open it, Kotodama doesn't read it.</span></li>
+              <li><svg class="i no" aria-hidden="true"><use href="#i-x"/></svg><span><b>Never calls X's servers directly.</b> No X API, and no requests of its own.</span></li>
+            </ul>
+            <div class="banner multi mt-24"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Signed up with Google or Apple?</b> Those sign-in buttons usually don't work inside desktop apps. Set a password for your X account in your browser first, then sign in here with your username and that password.</span></div>
+          </section>
+
+          <!-- Queue -->
+          <section class="col-text" data-section="queue" aria-labelledby="h-queue" hidden>
+            <h3 class="h1" id="h-queue">Queue</h3>
+            <p class="lede">What counts as worth a reply. Kotodama ranks only the posts X loads in your open columns, and changes here re-rank the queue right away.</p>
+            <div class="rows">
+              <div class="row stack">
+                <div class="rt"><b id="q-topics">Topics</b><span>Posts about these rank higher.</span></div>
+                <div class="chips" role="group" aria-labelledby="q-topics">
+                  <span class="chip">AI tools<button type="button" class="x" aria-label="Remove AI tools"><svg class="i"><use href="#i-x"/></svg></button></span>
+                  <span class="chip">Design systems<button type="button" class="x" aria-label="Remove Design systems"><svg class="i"><use href="#i-x"/></svg></button></span>
+                  <span class="chip">Indonesian startups<button type="button" class="x" aria-label="Remove Indonesian startups"><svg class="i"><use href="#i-x"/></svg></button></span>
+                  <button type="button" class="chip add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add topic</button>
+                </div>
+              </div>
+              <div class="row pair">
+                <div role="group" aria-labelledby="q-first">
+                  <p class="gt" id="q-first">Put first</p>
+                  <p class="gd">These rank higher in the queue.</p>
+                  <div class="checks">
+                    <label class="check"><input type="checkbox" checked><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Questions asked to you</span></label>
+                    <label class="check"><input type="checkbox" checked><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Mentions and replies to you</span></label>
+                    <label class="check"><input type="checkbox" checked><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>People you follow back</span></label>
+                    <label class="check"><input type="checkbox"><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Posts under 2 hours old</span></label>
+                  </div>
+                </div>
+                <div role="group" aria-labelledby="q-out">
+                  <p class="gt" id="q-out">Leave out</p>
+                  <p class="gd">These never reach the queue.</p>
+                  <div class="checks">
+                    <label class="check"><input type="checkbox" checked><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Giveaways and promos</span></label>
+                    <label class="check"><input type="checkbox" checked><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Threads with 300+ replies</span></label>
+                    <label class="check"><input type="checkbox" checked disabled><span class="box"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span>Accounts you muted on X<small>Managed on X</small></span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="q-lang">Languages</b><span>Posts in these languages can reach the queue.</span></div>
+                <div class="rc"><div class="seg" role="group" aria-labelledby="q-lang"><button type="button" aria-pressed="true">Both</button><button type="button" aria-pressed="false">English</button><button type="button" aria-pressed="false">Indonesian</button></div></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="q-fresh">Freshness</b><span>Posts older than this drop out of the queue.</span></div>
+                <div class="rc"><div class="seg" role="group" aria-labelledby="q-fresh"><button type="button" aria-pressed="false" aria-label="1 hour">1h</button><button type="button" aria-pressed="true" aria-label="6 hours">6h</button><button type="button" aria-pressed="false" aria-label="24 hours">24h</button></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Shortcuts -->
+          <section class="col-text" data-section="shortcuts" aria-labelledby="h-keys" hidden>
+            <h3 class="h1" id="h-keys">Keyboard shortcuts</h3>
+            <p class="lede">Work through the queue without the mouse. Letter keys pause while you type.</p>
+            <table class="keys" aria-labelledby="h-keys">
+              <tbody>
+                <tr><th scope="rowgroup" colspan="2">Queue</th></tr>
+                <tr><th scope="row">Move down or up the queue</th><td><kbd class="kbd">J</kbd><span class="ks">/</span><kbd class="kbd">K</kbd></td></tr>
+                <tr><th scope="row">Reply to the selected post</th><td><kbd class="kbd">R</kbd></td></tr>
+                <tr><th scope="row">Skip the selected post</th><td><kbd class="kbd">E</kbd></td></tr>
+              </tbody>
+              <tbody>
+                <tr><th scope="rowgroup" colspan="2">Drafts</th></tr>
+                <tr><th scope="row">Draft replies</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></td></tr>
+                <tr><th scope="row">Insert the draft into X</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Shift</kbd><kbd class="kbd">I</kbd></td></tr>
+                <tr><th scope="row">Copy the draft</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">C</kbd></td></tr>
+              </tbody>
+              <tbody>
+                <tr><th scope="rowgroup" colspan="2">Anywhere</th></tr>
+                <tr><th scope="row">Open the command palette</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">K</kbd></td></tr>
+                <tr><th scope="row">Go to Desk, Deck, Voices or Sent</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">1</kbd><span class="ks">to</span><kbd class="kbd">4</kbd></td></tr>
+                <tr><th scope="row">Open settings</th><td><kbd class="kbd">Ctrl</kbd><kbd class="kbd">,</kbd></td></tr>
+                <tr><th scope="row">Close a dialog or menu</th><td><kbd class="kbd">Esc</kbd></td></tr>
+              </tbody>
+            </table>
+            <p class="hint mt-16">You can't change these yet.</p>
+          </section>
+
+          <!-- Privacy and data -->
+          <section class="col-text" data-section="privacy" aria-labelledby="h-privacy" hidden>
+            <h3 class="h1" id="h-privacy">Privacy and data</h3>
+            <p class="lede">Your voices, reply history and settings are stored on this PC.</p>
+            <div class="rows">
+              <div class="row">
+                <div class="rt"><b id="p-hist">Keep reply history</b><span id="p-hist-d">Saves your drafts and replies so Sent can show them.</span></div>
+                <div class="rc"><label class="switch"><input type="checkbox" role="switch" checked aria-labelledby="p-hist" aria-describedby="p-hist-d"><span class="track"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b>Saved replies</b><span>Clearing deletes saved drafts and replies from this PC. Nothing changes on X.</span></div>
+                <div class="rc"><button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Clear history</button></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b>Export your data</b><span>Voices, reply history and settings in one JSON file. Your API key is never included.</span></div>
+                <div class="rc"><button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Export as JSON</button></div>
+              </div>
+              <div class="row">
+                <div class="rt"><b id="p-logs">Diagnostic logs</b><span id="p-logs-d">Saves errors to a file on this PC, for when you report a problem. Post text and drafts are never logged.</span></div>
+                <div class="rc"><label class="switch"><input type="checkbox" role="switch" aria-labelledby="p-logs" aria-describedby="p-logs-d"><span class="track"></span></label></div>
+              </div>
+            </div>
+            <div class="leaves">
+              <h4>What leaves this PC</h4>
+              <p>Only the text and images of posts you open. They go to Anthropic, with your intent and voice, so it can read the post and write your drafts. Your history, voices and settings stay here.</p>
+            </div>
+          </section>
+
+          <!-- About -->
+          <section class="col-text" data-section="about" aria-labelledby="h-about" hidden>
+            <div class="about">
+              <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+              <div>
+                <h3 class="h1" id="h-about">Kotodama 0.9.0</h3>
+                <p class="lede"><span class="jp" lang="ja">言霊</span> means the spirit that lives in words. Kotodama helps you reply on X in your own voice.</p>
+              </div>
+            </div>
+            <div class="rows">
+              <div class="row">
+                <div class="rt"><p class="okh"><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg>Up to date</p><span>0.9.0 is the latest version. Checked today at 09:12.</span></div>
+                <div class="rc"><button type="button" class="btn btn-s"><svg class="i" aria-hidden="true"><use href="#i-retry"/></svg>Check for updates</button></div>
+              </div>
+              <div class="row stack">
+                <p class="alt">When an update is ready</p>
+                <div class="banner ok"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><b>Update ready: 0.9.1.</b> Restart to install.</span><button type="button" class="btn btn-s btn-sm">Restart now</button></div>
+              </div>
+              <div class="row">
+                <p class="links">
+                  <a class="link" href="https://gitlab.com/adenaufal/kotodama" target="_blank" rel="noreferrer">Source on GitLab<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+                  <a class="link" href="https://gitlab.com/adenaufal/kotodama/-/blob/main/LICENSE" target="_blank" rel="noreferrer">Licenses<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+                </p>
+              </div>
+            </div>
+            <p class="made">Made in Jakarta.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay: sign out of X -->
+  <div class="overlay" data-overlay="signout" hidden>
+    <div class="dialog confirm" role="dialog" aria-modal="true" aria-label="Sign out of X?" aria-describedby="so-d">
+      <div class="dlg-h"><h2>Sign out of X?</h2></div>
+      <div class="dlg-b" id="so-d">
+        <p>Kotodama signs @adenaufal out of x.com inside this app. Your columns and the queue pause until you sign in again.</p>
+        <p>Drafts, voices and reply history stay on this PC. You stay signed in to X in your browser.</p>
+      </div>
+      <div class="dlg-f"><button type="button" class="btn btn-s" data-close autofocus>Cancel</button><button type="button" class="btn btn-d" data-close><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button></div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="proto.js"></script>
+</body>
+</html>

@@ -7,6 +7,8 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'node_modules/**',
+      'desktop/**',
+      'design/**',
       'eslint.config.js',
       '*.config.js',
       '*.config.cjs',
